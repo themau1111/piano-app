@@ -88,6 +88,7 @@ export function ExerciseRunner({
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [audioError, setAudioError] = useState(false);
+  const [audioPlayed, setAudioPlayed] = useState(false);
   const [working, setWorking] = useState(false);
   const [active, setActive] = useState<Set<number>>(new Set());
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -155,9 +156,10 @@ export function ExerciseRunner({
   }, [metronomeTempo]);
 
   const playEvents = useCallback(async (events?: Array<{ midi: number; atMs: number; durationMs: number }>) => {
-    if (!events?.length || !sampler.current) return;
+    if (!events?.length || !sampler.current) throw new Error("No hay audio para reproducir");
     await Tone.start();
     await Tone.loaded();
+    if (Tone.getContext().state !== "running") throw new Error("El navegador no habilitó el audio");
     const now = Tone.now();
     events.forEach((event) => {
       sampler.current?.triggerAttackRelease(
@@ -166,13 +168,17 @@ export function ExerciseRunner({
         now + event.atMs / 1000
       );
     });
+    setAudioPlayed(true);
   }, []);
 
   const autoReplay = useCallback((snapshot: ExerciseRunSnapshot) => {
     // A fresh page may need a user gesture to unlock audio. Never make
     // loading the exercise depend on that gesture or on external samples.
-    if (snapshot.presentation.autoReplay) {
-      void playEvents(snapshot.presentation.playback).catch(() => setAudioError(true));
+    if (snapshot.presentation.autoReplay && snapshot.presentation.playback?.length) {
+      void playEvents(snapshot.presentation.playback).catch(() => {
+        setAudioError(true);
+        setAudioPlayed(false);
+      });
     }
   }, [playEvents]);
 
@@ -293,9 +299,12 @@ export function ExerciseRunner({
     try {
       // Unlock audio directly from the button gesture, before the HTTP call.
       await Tone.start();
-      const replay = await replayExerciseRun(run.runId);
-      await playEvents(replay.playback);
-      await refreshRun(run.runId);
+      // Playback is already included in the exercise snapshot. Avoid an API
+      // round trip here so the first tap on iOS immediately unlocks and plays it.
+      const playback = run.presentation.playback?.length
+        ? run.presentation.playback
+        : (await replayExerciseRun(run.runId)).playback;
+      await playEvents(playback);
     } catch {
       setAudioError(true);
     } finally {
@@ -437,7 +446,7 @@ export function ExerciseRunner({
 
   return (
     <section className="space-y-5 rounded-3xl border border-white/10 bg-[linear-gradient(180deg,rgba(16,27,51,0.95),rgba(7,13,26,0.95))] p-5 text-white shadow-2xl">
-      {audioError && <p role="alert">No se pudo reproducir el audio. Comprueba tu conexión y pulsa Reproducir para intentarlo de nuevo.</p>}
+      {audioError && <p role="alert" className="text-sm text-amber-200">No se pudo iniciar el audio. Toca Reproducir para habilitarlo y vuelve a intentarlo.</p>}
       <header className={cn("grid gap-3", isKeyboardNote ? "sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center" : "sm:flex sm:items-start sm:justify-between")}>
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70">{practice ? "Práctica libre" : "Reto guiado"}</p>
@@ -667,9 +676,9 @@ export function ExerciseRunner({
       )}
 
       <div className="flex flex-wrap gap-3">
-        {run.presentation.allowReplay && (
+        {(run.presentation.allowReplay || (run.presentation.autoReplay && !audioPlayed && Boolean(run.presentation.playback?.length))) && (
           <Button variant="outline" onClick={handleReplay} disabled={working}>
-            Reproducir
+            {audioPlayed ? "Reproducir" : "Escuchar ejercicio"}
           </Button>
         )}
         {(run.input.mode === "single-piano" || run.input.mode === "multi-piano" || run.input.mode === "chord-builder") && (
