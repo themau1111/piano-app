@@ -273,11 +273,6 @@ export function ExerciseRunner({
     if (!hasRhythmPrompt) setMetronomeRunning(false);
   }, [hasRhythmPrompt]);
 
-  async function refreshRun(nextRunId?: string) {
-    const latest = nextRunId ? await getExerciseRun(nextRunId) : run ? await getExerciseRun(run.runId) : null;
-    if (latest) setRun(latest);
-  }
-
   async function submitAnswer(answer: ExerciseAttemptAnswer) {
     if (!run) return;
     setWorking(true);

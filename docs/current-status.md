@@ -10,11 +10,9 @@ validar por completo. Comprobado hoy:
 - `development` y `main` coinciden en ambos repositorios: frontend `b53c7c2` y
   API `2d9b870`. Las oleadas que abajo figuran como «sin publicar» ya están
   integradas en ambas ramas; falta su comprobación en navegador.
-- **Bloqueo:** `npm run build` y `npm run lint` del frontend fallan en
-  `b53c7c2` porque `refreshRun` quedó sin uso en
-  `src/app/components/exercise/ExerciseRunner.tsx`. El estado de Vercel para
-  ese commit también es fallido, así que el arreglo de audio en móvil no consta
-  como desplegado. `npx tsc --noEmit` sí aprueba.
+- `npm run build` fallaba en `b53c7c2`, también en Vercel, porque `refreshRun`
+  quedó sin uso en `ExerciseRunner.tsx`. Se eliminó esa función y el build
+  aprueba. Falta probar en un teléfono el arreglo de audio que ese commit traía.
 - API: `pnpm run build`, 23 pruebas unitarias y 13 e2e aprueban.
 
 ## Relevo inmediato — práctica libre configurable
