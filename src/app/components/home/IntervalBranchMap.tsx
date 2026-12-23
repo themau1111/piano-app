@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Interval } from "tonal";
+import { useNotationLocale } from "@/app/hooks/useNotationLocale";
+import { formatNote } from "@/lib/notation";
 
 type Pair = { id: string; from: string; to: string; fromIndex: number; toIndex: number; label: string; description: string; semitones: number };
 
@@ -32,6 +34,8 @@ function getPairs(notes: string[]): Pair[] {
 export function IntervalBranchMap({ notes }: { notes: string[] }) {
   const [selectedPairId, setSelectedPairId] = useState<string | null>(null);
   const [tooltip, setTooltip] = useState<{ pair: Pair; x: number; y: number } | null>(null);
+  const { locale } = useNotationLocale();
+  const noteName = (note: string) => formatNote(note, locale);
   const pairs = getPairs(notes);
   const adjacentPairs = pairs.filter((pair) => pair.toIndex - pair.fromIndex === 1);
   const branchPairs = pairs.filter((pair) => pair.toIndex - pair.fromIndex > 1);
@@ -68,13 +72,13 @@ export function IntervalBranchMap({ notes }: { notes: string[] }) {
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10 bg-[radial-gradient(circle,rgba(165,243,252,0.14)_1px,transparent_1.5px)] bg-[size:24px_24px] p-3">
-        <svg className="block" style={{ width, height }} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Mapa de intervalos para ${notes.join(", ")}`}>
+        <svg className="block" style={{ width, height }} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Mapa de intervalos para ${notes.map(noteName).join(", ")}`}>
           {adjacentPairs.map((pair) => {
             const startX = nodeX(pair.fromIndex);
             const endX = nodeX(pair.toIndex);
             const path = `M ${startX + 17} ${nodeY} H ${endX - 17}`;
             return (
-              <g key={pair.id} tabIndex={0} role="button" aria-label={`${pair.from} a ${pair.to}: ${pair.description}, ${pair.semitones} semitonos`} onPointerEnter={(event) => moveTooltip(pair, event)} onPointerMove={(event) => moveTooltip(pair, event)} onPointerLeave={keepMobileSelection} onPointerDown={() => setSelectedPairId(pair.id)} onClick={() => setSelectedPairId(pair.id)} onFocus={() => setSelectedPairId(pair.id)} onBlur={clearTooltip}>
+              <g key={pair.id} tabIndex={0} role="button" aria-label={`${noteName(pair.from)} a ${noteName(pair.to)}: ${pair.description}, ${pair.semitones} semitonos`} onPointerEnter={(event) => moveTooltip(pair, event)} onPointerMove={(event) => moveTooltip(pair, event)} onPointerLeave={keepMobileSelection} onPointerDown={() => setSelectedPairId(pair.id)} onClick={() => setSelectedPairId(pair.id)} onFocus={() => setSelectedPairId(pair.id)} onBlur={clearTooltip}>
                 <path d={path} fill="none" stroke="rgba(165,243,252,0.9)" strokeWidth="3" strokeLinecap="round" />
                 <rect x={(startX + endX) / 2 - 18} y="19" width="36" height="20" rx="7" fill={selectedPairId === pair.id ? "#1f5475" : "#102b4d"} stroke="rgba(165,243,252,0.35)" />
                 <text x={(startX + endX) / 2} y="33" fill="#e6fbff" fontSize="12" fontWeight="700" textAnchor="middle">{pair.label}</text>
@@ -87,7 +91,7 @@ export function IntervalBranchMap({ notes }: { notes: string[] }) {
             const branchY = 72 + lane * 26;
             const path = `M ${startX + 11} ${nodeY + 9} L ${startX + 28} ${branchY} H ${endX - 28} L ${endX - 11} ${nodeY + 9}`;
             return (
-              <g key={pair.id} tabIndex={0} role="button" aria-label={`${pair.from} a ${pair.to}: ${pair.description}, ${pair.semitones} semitonos`} onPointerEnter={(event) => moveTooltip(pair, event)} onPointerMove={(event) => moveTooltip(pair, event)} onPointerLeave={keepMobileSelection} onPointerDown={() => setSelectedPairId(pair.id)} onClick={() => setSelectedPairId(pair.id)} onFocus={() => setSelectedPairId(pair.id)} onBlur={clearTooltip}>
+              <g key={pair.id} tabIndex={0} role="button" aria-label={`${noteName(pair.from)} a ${noteName(pair.to)}: ${pair.description}, ${pair.semitones} semitonos`} onPointerEnter={(event) => moveTooltip(pair, event)} onPointerMove={(event) => moveTooltip(pair, event)} onPointerLeave={keepMobileSelection} onPointerDown={() => setSelectedPairId(pair.id)} onClick={() => setSelectedPairId(pair.id)} onFocus={() => setSelectedPairId(pair.id)} onBlur={clearTooltip}>
                 <path d={path} fill="none" stroke="rgba(165,243,252,0.66)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                 <rect x={(startX + endX) / 2 - 18} y={branchY - 11} width="36" height="20" rx="7" fill={selectedPairId === pair.id ? "#1f5475" : "#102b4d"} stroke="rgba(165,243,252,0.25)" />
                 <text x={(startX + endX) / 2} y={branchY + 3} fill="#d6f7ff" fontSize="12" fontWeight="700" textAnchor="middle">{pair.label}</text>
@@ -98,7 +102,7 @@ export function IntervalBranchMap({ notes }: { notes: string[] }) {
             <g key={note}>
               <line x1={nodeX(index) + 11} y1={nodeY} x2={nodeX(index) + 11} y2={nodeY - 27} stroke="#f8fafc" strokeWidth="2" strokeLinecap="round" />
               <ellipse cx={nodeX(index)} cy={nodeY} rx="21" ry="14" transform={`rotate(-18 ${nodeX(index)} ${nodeY})`} fill="#020617" stroke="rgba(165,243,252,0.8)" strokeWidth="1.5" />
-              <text x={nodeX(index)} y={nodeY + 5} fill="#f8fafc" fontSize="12" fontWeight="700" textAnchor="middle">{note}</text>
+              <text x={nodeX(index)} y={nodeY + 5} fill="#f8fafc" fontSize="12" fontWeight="700" textAnchor="middle">{noteName(note)}</text>
             </g>
           ))}
         </svg>
@@ -109,13 +113,13 @@ export function IntervalBranchMap({ notes }: { notes: string[] }) {
           style={{ left: tooltip.x + 12, top: tooltip.y - 8 }}
           role="status"
         >
-          <span className="font-semibold">{tooltip.pair.from} → {tooltip.pair.to}: {tooltip.pair.label}</span>
+          <span className="font-semibold">{noteName(tooltip.pair.from)} → {noteName(tooltip.pair.to)}: {tooltip.pair.label}</span>
           <span className="text-cyan-100/75"> · {tooltip.pair.description} · {tooltip.pair.semitones} semitonos</span>
         </div>
       )}
       {selectedPair && (
         <div className="mt-3 rounded-xl border border-cyan-200/25 bg-cyan-300/10 px-3 py-2 text-xs text-cyan-50 md:hidden">
-          <strong>{selectedPair.from} → {selectedPair.to}: {selectedPair.label}</strong>
+          <strong>{noteName(selectedPair.from)} → {noteName(selectedPair.to)}: {selectedPair.label}</strong>
           <span className="text-cyan-100/75"> · {selectedPair.description} · {selectedPair.semitones} semitonos</span>
         </div>
       )}

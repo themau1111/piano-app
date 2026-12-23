@@ -27,6 +27,8 @@ import { useAuth } from "@/lib/auth-store";
 import { useKeyboardPreferences } from "@/app/hooks/useKeyboardPreferences";
 import { KeyboardControls } from "@/app/components/keyboard/KeyboardControls";
 import { displayExerciseTitle } from "@/lib/exercises/display";
+import { useNotationLocale } from "@/app/hooks/useNotationLocale";
+import { formatChord, formatNote, formatPromptText, type NotationLocale } from "@/lib/notation";
 
 const METRONOME_TEMPO_KEY = "musicaula:metronome-tempo";
 
@@ -43,7 +45,7 @@ const intervalSemitones: Record<string, number> = { m2: 1, M2: 2, m3: 3, M3: 4, 
 const intervalNames: Record<string, string> = { m2: "2.ª menor", M2: "2.ª mayor", m3: "3.ª menor", M3: "3.ª mayor", P4: "4.ª justa", P5: "5.ª justa", P8: "Octava justa" };
 const chordQualityNames: Record<string, string> = { maj: "mayores", min: "menores", dim: "disminuidos", aug: "aumentados", "7": "séptima", maj7: "séptima mayor", m7: "séptima menor" };
 
-function practiceConfigurationSummary(kind: ExerciseDetail["kind"], config?: Record<string, unknown>) {
+function practiceConfigurationSummary(kind: ExerciseDetail["kind"], config: Record<string, unknown> | undefined, locale: NotationLocale) {
   const constraints = (config?.constraints ?? {}) as Record<string, unknown>;
   const list = (key: string) => Array.isArray(constraints[key]) ? constraints[key].map(String) : [];
   const direction = constraints.direction === "ascending" ? "Ascendente" : constraints.direction === "descending" ? "Descendente" : "Ascendente y descendente";
@@ -56,13 +58,13 @@ function practiceConfigurationSummary(kind: ExerciseDetail["kind"], config?: Rec
     case "melodic_direction":
       return direction;
     case "scale_construction": {
-      const roots = list("roots").join(", ");
+      const roots = list("roots").map((root) => formatNote(root, locale)).join(", ");
       const scaleNames: Record<string, string> = { major: "Mayor", minor: "Menor", harmonic_minor: "Menor armónica", melodic_minor: "Menor melódica", major_pentatonic: "Pentatónica mayor", minor_pentatonic: "Pentatónica menor", blues: "Blues", dorian: "Dórica", phrygian: "Frigia", lydian: "Lidia", mixolydian: "Mixolidia", locrian: "Locria" };
       const modes = list("modes").map((value) => scaleNames[value] ?? value);
       return `${modes.join(", ") || "Mayor"}${roots ? ` · ${roots}` : ""}`;
     }
     case "chord_identification": {
-      const roots = list("roots").join(", ");
+      const roots = list("roots").map((root) => formatNote(root, locale)).join(", ");
       const qualities = list("qualities").map((value) => chordQualityNames[value] ?? value).join(", ");
       return [roots, qualities].filter(Boolean).join(" · ") || "Calidades configuradas";
     }
@@ -83,6 +85,7 @@ export function ExerciseRunner({
   practice?: { locale: "es" | "en"; questionLimit?: number; secondsPerQuestion?: number; config?: Record<string, unknown> };
 }) {
   const { mode } = useAuth();
+  const { locale } = useNotationLocale();
   const sampler = useRef<Tone.Sampler | null>(null);
   const [run, setRun] = useState<ExerciseRunSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
@@ -386,7 +389,7 @@ export function ExerciseRunner({
     normalizeSelection(selected).length >= ("minSelections" in run.input ? run.input.minSelections : 1);
   const isRunActive = run?.status === "active";
 
-  const selectedLabels = normalizeSelection(selected).map(midiToLabel);
+  const selectedLabels = normalizeSelection(selected).map((midi) => formatNote(midiToLabel(midi), locale));
   const scaleNoteResults = new Map((run?.feedback?.noteResults ?? []).map(({ midi, correct }) => [midi, correct]));
   const selectedStaffNotes = normalizeSelection(selected).map((midi) => ({
     midi,
@@ -395,7 +398,7 @@ export function ExerciseRunner({
       : {}),
   }));
   const isKeyboardNote = run?.prompt.kind === "keyboard_note";
-  const keyboardTargetLabel = run?.prompt.kind === "keyboard_note" ? run.prompt.targetLabel.replace(/[0-9-]/g, "") : null;
+  const keyboardTargetLabel = run?.prompt.kind === "keyboard_note" ? formatNote(run.prompt.targetLabel.replace(/[0-9-]/g, ""), locale) : null;
   const showSelectionOnStaff = run?.prompt.kind === "scale_construction" || run?.prompt.kind === "chord_identification" || isKeyboardNote;
   const displayedStaffNotes = isKeyboardNote && selectedStaffNotes.length ? selectedStaffNotes.slice(-1) : selectedStaffNotes;
   const directionalStaffNotes = (() => {
@@ -411,7 +414,17 @@ export function ExerciseRunner({
     return [first, { midi: first.midi + (run.prompt.kind === "ear_interval" ? direction * semitones : selectedDirectionSign * semitones) }];
   })();
   const attemptsLabel = (run?.attemptsLeft ?? 0) >= 2_147_483_647 ? "Sin límite" : String(run?.attemptsLeft ?? 0);
-  const revealLabel = run?.feedback?.reveal?.label;
+  const requiresChordName = run?.prompt.kind === "chord_identification" && run.prompt.requireName;
+  const rawRevealLabel = run?.feedback?.reveal?.label;
+  const revealLabel = run?.prompt.kind === "chord_identification" && rawRevealLabel
+    ? formatChord(rawRevealLabel, locale, requiresChordName)
+    : rawRevealLabel?.split(" - ").map((label) => formatNote(label, locale)).join(" - ");
+  // The run carries the chord's notes from the start: draw them only once it is
+  // resolved. Until then the staff shows what the student has selected.
+  const isChord = run?.prompt.kind === "chord_identification";
+  const chordResolved = run?.status === "solved" || run?.status === "revealed" || Boolean(run?.feedback?.reveal);
+  const promptStaffNotes = isChord && !chordResolved ? undefined : run?.presentation.staffNotes;
+  const staffHidden = (practice?.config?.presentation as { showStaff?: boolean } | undefined)?.showStaff === false;
   const nextStep = run?.feedback?.nextStep
     ? `Paso siguiente: ${run.feedback.nextStep}`
     : run?.feedback &&
@@ -446,9 +459,9 @@ export function ExerciseRunner({
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70">{practice ? "Práctica libre" : "Reto guiado"}</p>
           <h2 className="text-2xl font-semibold">{displayExerciseTitle(run.exercise.kind, run.exercise.title)}</h2>
-          {!isKeyboardNote && <p className="mt-2 text-sm text-white/70">{run.prompt.text}</p>}
+          {!isKeyboardNote && <p className="mt-2 text-sm text-white/70">{formatPromptText(run.prompt.text, locale, requiresChordName)}</p>}
           <p className="mt-1 text-xs text-white/50">
-            {practice ? practiceConfigurationSummary(run.exercise.kind, practice.config) : `${preferences?.practice?.minutesPerDay ?? 20} min diarios · ${mode === "guest" ? "progreso guardado en este dispositivo" : "progreso guardado en tu perfil"}`}
+            {practice ? practiceConfigurationSummary(run.exercise.kind, practice.config, locale) : `${preferences?.practice?.minutesPerDay ?? 20} min diarios · ${mode === "guest" ? "progreso guardado en este dispositivo" : "progreso guardado en tu perfil"}`}
           </p>
         </div>
         {keyboardTargetLabel && <div className="text-center" aria-label={`Nota solicitada: ${keyboardTargetLabel}`}><p className="text-xs uppercase tracking-[0.16em] text-cyan-100/70">Nota solicitada</p><p className="mt-1 text-5xl font-semibold leading-none text-cyan-50">{keyboardTargetLabel}</p></div>}
@@ -460,10 +473,10 @@ export function ExerciseRunner({
 
       <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
         <p className="mb-3 text-sm text-white/70">{run.presentation.instructions}</p>
-        {run.presentation.staffNotes?.length ? (
-          <StaffPrompt notes={directionalStaffNotes ?? run.presentation.staffNotes} clef={run.presentation.clef ?? "treble"} separateNotes={run.prompt.kind === "ear_interval" || run.prompt.kind === "melodic_direction"} variant={run.feedback ? (run.feedback.correct || run.status === "revealed" ? "selected" : "incorrect") : "default"} onPlay={(notes) => { void playEvents(notes.map((note, index) => ({ midi: note.midi, atMs: index * 550, durationMs: 500 }))).catch(() => setAudioError(true)); }} />
-        ) : showSelectionOnStaff && displayedStaffNotes.length ? (
-          <StaffPrompt notes={displayedStaffNotes} clef="treble" separateNotes={run.prompt.kind === "scale_construction"} variant={run.prompt.kind === "scale_construction" ? "default" : isKeyboardNote && !run.feedback ? "default" : run.feedback && !run.feedback.correct ? "incorrect" : "selected"} onPlay={(notes) => { void playEvents(notes.map((note) => ({ midi: note.midi, atMs: 0, durationMs: 900 }))).catch(() => setAudioError(true)); }} />
+        {promptStaffNotes?.length ? (
+          <StaffPrompt notes={directionalStaffNotes ?? promptStaffNotes} clef={run.presentation.clef ?? "treble"} separateNotes={run.prompt.kind === "ear_interval" || run.prompt.kind === "melodic_direction"} variant={run.feedback ? (run.feedback.correct || run.status === "revealed" || isChord ? "selected" : "incorrect") : "default"} onPlay={(notes) => { void playEvents(notes.map((note, index) => ({ midi: note.midi, atMs: index * 550, durationMs: 500 }))).catch(() => setAudioError(true)); }} />
+        ) : showSelectionOnStaff && !staffHidden && displayedStaffNotes.length ? (
+          <StaffPrompt notes={displayedStaffNotes} clef="treble" separateNotes={run.prompt.kind === "scale_construction"} variant={run.prompt.kind === "scale_construction" ? "default" : !run.feedback ? "default" : run.feedback && !run.feedback.correct ? "incorrect" : "selected"} onPlay={(notes) => { void playEvents(notes.map((note) => ({ midi: note.midi, atMs: 0, durationMs: 900 }))).catch(() => setAudioError(true)); }} />
         ) : null}
       </div>
 

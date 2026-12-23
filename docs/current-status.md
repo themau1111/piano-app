@@ -15,6 +15,18 @@ validar por completo. Comprobado hoy:
   aprueba. Falta probar en un teléfono el arreglo de audio que ese commit traía.
 - API: `pnpm run build`, 23 pruebas unitarias y 13 e2e aprueban.
 
+## Cuatro correcciones de ruta y ejercicios — 23 de diciembre
+
+- «Continuar ruta» abre Fundamentos de solfeo; el menú la pone primero y oculta
+  Intermedio y Avanzado, que repiten los temas de Básico. No se tocaron datos.
+- Acordes: la solución ya no aparece en el pentagrama antes de responder, y la
+  casilla de ayuda visual vuelve a tener efecto.
+- Notas en Do, Re, Mi con el idioma en español, también en el piano de inicio.
+- Validado con `npm run build` y Chromium contra el motor de la API con datos
+  simulados. Pendiente: probar con la API desplegada y audio real.
+- Sin resolver: Básico conserva ejercicios duplicados en la base de datos, y la
+  carga de la corrida todavía incluye las notas del acorde.
+
 ## Relevo inmediato — práctica libre configurable
 
 ### Segunda oleada de correcciones (integrada)

@@ -69,6 +69,14 @@ progreso / cola de práctica`
   intentos y tiempo opcional. No desbloquea rutas; contrato en
   [`docs/practice-model.md`](docs/practice-model.md).
 - Contenido: secciones y temas navegables bajo `src/app/sections/`.
+  **Continuar ruta** abre `solfege-foundations`. El menú oculta `intermediate` y
+  `advanced` mientras repitan los temas de `basic`; siguen accesibles por URL
+  (`src/lib/catalog.ts`).
+- Notación: con el idioma en español, las notas y acordes se muestran como Do,
+  Re, Mi; en inglés, con letras (`src/lib/notation.ts`). La API sigue usando
+  letras y el cliente sólo adapta lo que se ve.
+- Acordes: el pentagrama muestra la selección del estudiante y dibuja el acorde
+  correcto sólo al resolver o revelar.
 - Ejecución: `ExerciseRunner` genera/inicia una corrida, conserva su `runId` en
   `localStorage`, permite responder, repetir audio, revelar y avanzar. La carga
   de la corrida no espera al audio: si el contexto todavía no está habilitado

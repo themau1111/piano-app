@@ -12,6 +12,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { ProfilePanel } from "./profile/ProfilePanel";
 import { Avatar } from "./ui/Avatar";
 import { useCurrentUser } from "../hooks/useCurrentUser";
+import { visibleSections } from "@/lib/catalog";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -19,7 +20,8 @@ export default function Navbar() {
   const currentSection = segments[0] === "sections" ? segments[1] ?? null : null;
   const currentTopic = segments[0] === "sections" ? segments[2] ?? null : null;
 
-  const { data: sections } = useQuery({ queryKey: ["sections"], queryFn: fetchSections });
+  const { data: allSections } = useQuery({ queryKey: ["sections"], queryFn: fetchSections });
+  const sections = useMemo(() => visibleSections(allSections ?? []), [allSections]);
   const { data: topicsMap } = useQuery({ queryKey: ["topicsBySection"], queryFn: fetchTopicsAllBySectionCode });
   const { data: practicePresets } = useQuery({ queryKey: ["practicePresets"], queryFn: fetchPracticePresets });
 

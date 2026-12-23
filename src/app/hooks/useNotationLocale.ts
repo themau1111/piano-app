@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { NotationLocale } from "@/lib/notation";
 
 const KEY = "musicaula:notation-locale";
-export type NotationLocale = "es" | "en";
+export type { NotationLocale };
 
 export function useNotationLocale() {
   const [locale, setLocaleState] = useState<NotationLocale>("es");

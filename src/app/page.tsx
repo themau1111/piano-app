@@ -5,6 +5,7 @@ import { HomeHeroPiano } from "./components/home/HomeHeroPiano";
 import { IntervalBranchMap } from "./components/home/IntervalBranchMap";
 import { useEffect, useRef, useState } from "react";
 import * as Tone from "tone";
+import { MAIN_ROUTE_CODE } from "@/lib/catalog";
 
 export default function HomePage() {
   const [activeHeroNotes, setActiveHeroNotes] = useState<Set<number>>(new Set());
@@ -35,7 +36,7 @@ export default function HomePage() {
               Explora, escucha y practica a tu ritmo. Empieza sin cuenta; crea un perfil sólo cuando quieras guardar tu camino.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/sections/basic" className="rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-medium text-slate-950">Continuar ruta</Link>
+              <Link href={`/sections/${MAIN_ROUTE_CODE}`} className="rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-medium text-slate-950">Continuar ruta</Link>
               <Link href="/practice" className="rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium text-white/80 hover:bg-white/5">
                 Ejercicios
               </Link>

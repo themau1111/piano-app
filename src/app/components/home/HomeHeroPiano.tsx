@@ -6,6 +6,8 @@ import { SimplePiano } from "../SimplePiano";
 import { analyzeChord } from "@/lib/analyzeChord";
 import { formatChordName } from "@/lib/formatChordName";
 import { useKeyboardPreferences } from "@/app/hooks/useKeyboardPreferences";
+import { useNotationLocale } from "@/app/hooks/useNotationLocale";
+import { formatNote } from "@/lib/notation";
 import { KeyboardControls } from "@/app/components/keyboard/KeyboardControls";
 
 function midiToLabel(midi: number) {
@@ -34,6 +36,7 @@ export function HomeHeroPiano({
   const [isExpanded, setIsExpanded] = useState(false);
   const [showControls, setShowControls] = useState(false);
   const { preferences, update } = useKeyboardPreferences();
+  const { locale } = useNotationLocale();
   const keyboardRange: [number, number] = [preferences.startMidi, preferences.startMidi + preferences.visibleOctaves * 12 - 1];
 
   const activeLabels = useMemo(
@@ -169,7 +172,7 @@ export function HomeHeroPiano({
           {activeLabels.length ? (
             activeLabels.map((label) => (
               <span key={label} className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-cyan-100">
-                {label}
+                {formatNote(label, locale)}
               </span>
             ))
           ) : (

@@ -2,6 +2,8 @@
 import * as Tone from "tone";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { keyToNoteMap } from "@/lib/keyToNoteMap";
+import { useNotationLocale } from "@/app/hooks/useNotationLocale";
+import { formatNote } from "@/lib/notation";
 
 type Props = {
   active: Set<number>;
@@ -16,6 +18,7 @@ type Props = {
 };
 
 export function SimplePiano({ active, selected = new Set(), onKeyDown, onKeyUp, range = [60, 72], captureMode = false, showLabels = false }: Props) {
+  const { locale } = useNotationLocale();
   const sampler = useRef<Tone.Sampler | null>(null);
   const pressedKeys = useRef<Set<string>>(new Set());
   const capturedNotes = useRef<Set<number>>(new Set());
@@ -182,9 +185,9 @@ export function SimplePiano({ active, selected = new Set(), onKeyDown, onKeyUp, 
             onPointerUp={(event) => releasePointer(event.pointerId)}
             onPointerCancel={(event) => releasePointer(event.pointerId)}
             className={`flex-1 h-full border border-slate-300 bg-gradient-to-b from-white to-slate-100 transition-all duration-75 ease-out ${active.has(m) ? "translate-y-1 border-cyan-300 bg-cyan-100 shadow-[inset_0_5px_12px_rgba(8,145,178,0.32)]" : selected.has(m) ? "ring-2 ring-green-500" : "shadow-[inset_0_-5px_0_rgba(148,163,184,0.25)] hover:from-cyan-50"}`}
-            aria-label={`Tocar ${midiToNote(m)}`}
+            aria-label={`Tocar ${formatNote(midiToNote(m), locale)}`}
           >
-            {showLabels && <span className="pointer-events-none mt-auto pb-2 text-[10px] font-semibold text-slate-600 sm:text-xs">{midiToNote(m).replace(/[0-9-]/g, "")}</span>}
+            {showLabels && <span className="pointer-events-none mt-auto pb-2 text-[10px] font-semibold text-slate-600 sm:text-xs">{formatNote(midiToNote(m).replace(/[0-9-]/g, ""), locale)}</span>}
           </button>
         ))}
       </div>
@@ -213,9 +216,9 @@ export function SimplePiano({ active, selected = new Set(), onKeyDown, onKeyUp, 
               style={{ left: `${left}%`, width: `${wBlack}%` }}
               className={`absolute top-0 translate-x-[-50%] h-full
                           border border-slate-950 bg-gradient-to-b from-slate-700 to-slate-950 shadow-[inset_0_-5px_0_rgba(0,0,0,0.65)] transition-all duration-75 ease-out pointer-events-auto ${active.has(m) ? "translate-y-1 border-cyan-300 from-cyan-500 to-cyan-800 shadow-[inset_0_5px_10px_rgba(8,47,73,0.7)]" : selected.has(m) ? "ring-2 ring-green-500" : "hover:from-slate-600"}`}
-              aria-label={`Tocar ${midiToNote(m)}`}
+              aria-label={`Tocar ${formatNote(midiToNote(m), locale)}`}
             >
-              {showLabels && <span className="pointer-events-none mt-1 block text-[9px] font-medium text-white/80">{midiToNote(m).replace(/[0-9-]/g, "")}</span>}
+              {showLabels && <span className="pointer-events-none mt-1 block text-[9px] font-medium text-white/80">{formatNote(midiToNote(m).replace(/[0-9-]/g, ""), locale)}</span>}
             </button>
           );
         })}
