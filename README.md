@@ -9,7 +9,8 @@ autenticación usa Supabase.
 La hoja de ruta de producto por incrementos está en
 [`docs/roadmap-mvps.md`](docs/roadmap-mvps.md). El contexto pedagógico,
 capacidades actuales y límites del producto se mantienen en
-[`AGENTS.md`](AGENTS.md).
+[`AGENTS.md`](AGENTS.md); [`CLAUDE.md`](CLAUDE.md) lo importa y añade lo
+específico de Claude Code.
 
 ## Desarrollo
 

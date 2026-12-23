@@ -59,15 +59,15 @@ registrada en Supabase Auth como `Site URL` y en la lista de `Redirect URLs`.
 `Inicio → sección → tema → plantilla de ejercicio → ejecución → feedback →
 progreso / cola de práctica`
 
-- Inicio: secciones, resumen de progreso y cola de práctica para usuarios
-  autenticados; los invitados ven un resumen local de sus intentos. El piano
-  de la portada conserva la última combinación de dos o más notas y muestra un
-  mapa de intervalos entre ellas; mientras está visible sustituye el
-  resumen/cola de esa zona (`src/app/page.tsx`). En móvil, el piano incluye un
-  modo de captura para sostener notas, una acción para limpiar y una vista
-  ampliada a pantalla completa que solicita orientación horizontal, con
-  desplazamiento horizontal como fallback. Esa vista bloquea el scroll de la
-  página subyacente y permite desplazarse hasta el mapa de intervalos.
+- Inicio: dos entradas, **Continuar ruta** y **Ejercicios**, junto al piano de
+  portada, que conserva la última combinación de dos o más notas y muestra un
+  mapa de intervalos entre ellas (`src/app/page.tsx`). En móvil, el piano
+  incluye captura para sostener notas, una acción para limpiar y una vista
+  ampliada horizontal. El resumen de práctica vive en el panel de perfil.
+- Práctica libre: `/practice` lista una tarjeta configurable por tipo de
+  ejercicio y `/practice/[id]` crea una sesión nueva con cantidad de ejercicios,
+  intentos y tiempo opcional. No desbloquea rutas; contrato en
+  [`docs/practice-model.md`](docs/practice-model.md).
 - Contenido: secciones y temas navegables bajo `src/app/sections/`.
 - Ejecución: `ExerciseRunner` genera/inicia una corrida, conserva su `runId` en
   `localStorage`, permite responder, repetir audio, revelar y avanzar. La carga
@@ -96,8 +96,10 @@ dominio (`minAttempts`, precisión y racha).
 | --- | --- |
 | `keyboard_note` | Ubicar una nota en el teclado |
 | `staff_note` | Leer nota en clave de sol y tocarla |
-| `ear_interval` | Reconocer intervalos melódicos o armónicos |
+| `ear_interval` | Reconocer intervalos melódicos o armónicos; puede mostrar las dos notas en clave de sol para relacionar lectura y escucha |
 | `melodic_direction` | Distinguir por oído si dos sonidos ascienden o descienden |
+| `rhythm_pulse` | Identificar un silencio dentro de un patrón visual de cuatro pulsos |
+| `rhythm_count` | Sumar duraciones escritas de figuras y silencios básicos |
 | `scale_construction` | Construir escalas en el teclado |
 | `chord_identification` | Reconocer / construir acordes e inversiones |
 
@@ -110,8 +112,9 @@ react-piano y Tonal. Se usa una fuente Bravura local para música.
   reglas internas. Los cambios necesarios al contrato, API o base de datos se
   implementan y validan de forma coordinada en el repositorio hermano, con
   migraciones y compatibilidad de runs existentes cuando corresponda.
-- El teclado visual funciona; la entrada MIDI, evaluación de tempo y evaluación
-  por micrófono no están implementadas como producto fiable.
+- El teclado visual funciona; hay un metrónomo audible local y una guía de
+  conteo opcional en ritmo. La entrada MIDI, la evaluación de tempo y la
+  evaluación por micrófono no están implementadas como producto fiable.
 - El chat actual usa Gemini mediante `/api/chat/stream`; no es todavía un tutor
   conectado al progreso ni una fuente curricular.
 - Lecciones, bloques y progreso de lección ya tienen persistencia, contrato
@@ -268,6 +271,22 @@ contenido, marca ni material protegido.
    la integración y después promoverlo a `main`. No subir directamente a
    `main` cambios que no hayan pasado por `development`, salvo una instrucción
    explícita para una corrección urgente.
+
+### Recuperación y mantenimiento de contexto
+
+- Al comenzar o reanudar, incluso después de compactar, leer este archivo y
+  `docs/current-status.md`, el estado canónico de la sesión. Consultar
+  `docs/implementation-handoff.md` sólo cuando haga falta detalle histórico.
+- Contrastar siempre el relevo con Git, archivos y pruebas reales. Nunca asumir
+  que está perfectamente actualizado.
+- Mantener al inicio de `docs/current-status.md` un relevo compacto: objetivo,
+  completado, implementación parcial, decisiones y razones, pruebas fallidas,
+  próximos pasos y bloqueos. Actualizarlo al cambiar de objetivo, tomar una
+  decisión o completar una validación, sin esperar a la compactación.
+- Reemplazar el estado obsoleto en vez de escribir un diario. No introducir
+  secretos, datos personales ni transcripts.
+- Los hooks de cada herramienta ayudan a recuperar contexto, pero no sustituyen
+  el relevo semántico. Los de Claude Code están descritos en `CLAUDE.md`.
 
 ## 8. Decisiones pendientes que requieren producto/pedagogía
 

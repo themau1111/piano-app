@@ -1,14 +1,220 @@
 # Estado actual y relevo de implementación
 
-Actualizado: 7 de septiembre de 2026 (UTC).
+Actualizado: 23 de diciembre de 2026 (UTC).
 
-## Objetivo activo — recuperación breve para cerrar la ruta inicial
+## Reconciliación con Git — 23 de diciembre
 
-La ruta inicial de solfeo ya puede comprobarse de punta a punta: pulso,
-dirección melódica, notas naturales, lectura inicial y lectura rítmica están
-publicados, sembrados y ordenados. El siguiente incremento técnico es una
-recuperación breve que reúna escucha y lectura mediante ejercicios existentes,
-sin medir tempo, ejecución, MIDI ni audio.
+El resto del documento se escribió hasta el 12 de septiembre y no se ha vuelto a
+validar por completo. Comprobado hoy:
+
+- `development` y `main` coinciden en ambos repositorios: frontend `b53c7c2` y
+  API `2d9b870`. Las oleadas que abajo figuran como «sin publicar» ya están
+  integradas en ambas ramas; falta su comprobación en navegador.
+- **Bloqueo:** `npm run build` y `npm run lint` del frontend fallan en
+  `b53c7c2` porque `refreshRun` quedó sin uso en
+  `src/app/components/exercise/ExerciseRunner.tsx`. El estado de Vercel para
+  ese commit también es fallido, así que el arreglo de audio en móvil no consta
+  como desplegado. `npx tsc --noEmit` sí aprueba.
+- API: `pnpm run build`, 23 pruebas unitarias y 13 e2e aprueban.
+
+## Relevo inmediato — práctica libre configurable
+
+### Segunda oleada de correcciones (integrada)
+
+### Ajuste de catálogo y metrónomo (integrado)
+
+- El catálogo y el submenú de Ejercicios se consolidan por `kind`: una sola
+  tarjeta configurable por tipo, incluso cuando existen varias plantillas
+  históricas de intervalos, escalas o acordes. Las tarjetas no muestran el
+  título restrictivo de la plantilla.
+- El control de configuración del piano usa un engrane táctil de 44 px. El
+  metrónomo se programa sobre `Tone.Transport`, con click de membrana breve y
+  acento en el primer tiempo, en vez de depender de un intervalo de JavaScript.
+- Las sesiones libres muestran los intentos restantes debajo de su contador.
+  Al iniciar o avanzar desde sus botones se desbloquea el contexto de audio
+  antes de cargar/reproducir la corrida. En intervalos, el pentagrama empieza
+  con la nota de partida, dibuja la nota de la respuesta en rojo o verde y se
+  puede pulsar para reproducir las notas visibles.
+- En intervalos simples el pentagrama ya no es opcional: siempre se solicita a
+  la API como parte de la sesión. El click del metrónomo compartido y el de
+  ritmo se elevaron para que sigan oyéndose al tocar el piano.
+- Escalas (integrado, pendiente de validar en navegador): modos y alteraciones se seleccionan
+  como conjuntos, no dropdowns. La API normaliza y genera mayores, menores,
+  pentatónicas, blues y modos; conserva compatibilidad con la clave histórica
+  `mode`. El pentagrama separa las notas de escalas y cada cabeza de nota
+  reproducible dispara solamente su propio sonido. Durante la construcción,
+  las notas permanecen blancas; después de enviar, el feedback marca por
+  separado en verde las notas pertenecientes a la escala y en rojo las ajenas.
+- Notas en el teclado: la consigna muestra en el encabezado sólo la clase de
+  nota, sin octava, y el teclado inicia sin nombres de teclas. Su pentagrama
+  deja la selección en blanco antes de enviar, cambia a verde o rojo al evaluar
+  y permite reproducir la figura pulsándola.
+- Dirección melódica siempre combina ascensos y descensos, sin un ajuste de
+  dirección. Como intervalos, muestra la primera nota en el pentagrama y la
+  segunda al responder, en verde o rojo, y cada figura se puede reproducir.
+
+- Inicio: se retiraron de la portada la cola, las tarjetas de progreso y las
+  secciones duplicadas. Las dos entradas visibles son **Continuar ruta** y
+  **Ejercicios**; el resumen simple de práctica se movió al panel de perfil.
+  La navegación renombra práctica libre como Ejercicios y despliega el
+  catálogo disponible.
+- Teclado común: el engrane abre nombres de notas, rango, cambio de octava con
+  indicador de Do, compás, tempo y metrónomo audible. Las preferencias siguen
+  siendo locales y, para un perfil o incógnito sin preferencias, comienzan en
+  Do4. El favicon existente se declara explícitamente en metadata.
+- Práctica: el configurador usa “ejercicios”, permite 1, 3 o intentos sin
+  límite, escala mayor o menor natural, fundamentales y calidades de acorde.
+  La API ya consume esos intentos en sesiones libres, selecciona la
+  fundamental configurada y genera escalas menores naturales. El runner evita
+  dibujar pentagramas vacíos (causa del error VexFlow de escalas), muestra el
+  contador de la sesión, concluye al alcanzar el límite y presenta el resumen.
+- Pendiente antes de publicar: comprobar el flujo real con la API desplegada,
+  especialmente el desbloqueo de audio automático impuesto por navegadores y
+  el feedback visual de cada tipo de ejercicio. No se ha ejecutado una nueva
+  migración de base de datos.
+
+**Validación local:** frontend `npm run build`; API `pnpm run build` y `pnpm
+exec jest --runInBand` (23 pruebas) aprobaron. `react-doctor` volvió a quedar
+bloqueado antes de analizar el proyecto por la dependencia nativa opcional de
+`oxc-parser` en macOS arm64/Node 18.
+
+**Objetivo actual:** consolidar la primera ola de práctica configurable sin
+romper las rutas y corridas existentes. La siguiente instancia debe verificar
+el despliegue conjunto API/frontend y completar la autoría editorial de presets
+antes de presentar la experiencia como catálogo final.
+
+**Implementado y subido:** frontend `89705a8` y API `445d501`, ambos promovidos
+por `development` a `main`. La corrección API `9a7539c` declara RLS de forma
+explícita en la migración y también fue promovida a ambas ramas.
+
+- Frontend: `/practice` lista una entrada por tipo de ejercicio y permite crear
+  una sesión nueva con cantidad de preguntas y temporizador opcional. El
+  configurador inicial cubre intervalos (conjunto/dirección), escalas (tónicas),
+  acordes (calidades) y ayuda visual de pentagrama cuando aplica. La sesión no
+  reanuda el `runId` de una visita anterior.
+- Teclado: la interacción multitáctil conserva cada puntero por separado,
+  libera al cancelar/perder foco y evita selección de texto/menú contextual en
+  táctil. Home y runner comparten preferencias locales para nombres, octavas,
+  rango y compás; el compás sigue siendo una guía visual, no evaluación de
+  tempo.
+- Ejercicios: los retos guiados nuevos permiten reintentar y ya no presentan
+  un contador de intentos. Una nota de `keyboard_note` se acepta por clase de
+  altura, no por octava. Escalas y acordes reflejan selecciones en pentagrama.
+- API/BD: `practice_presets`, `practice_sessions` y columnas aditivas en
+  `exercise_runs` guardan origen, locale, snapshot de configuración, sesión y
+  vencimiento por pregunta. Endpoints: `GET /exercises/practice/presets`,
+  `POST /exercises/practice/sessions`,
+  `POST /exercises/practice/sessions/:sessionId/next` y
+  `POST /exercise-runs/:runId/timeout`.
+
+**Base de datos:** el usuario ejecutó
+`20260910120000_practice_presets_sessions.sql` desde Supabase el 10 de
+septiembre y eligió habilitar RLS. Las tablas nuevas no tienen políticas para
+anon/authenticated; el acceso está reservado a la API con `service_role`.
+
+**Validación:** frontend `npm run build` aprobó. API `pnpm exec jest
+--runInBand` aprobó 23 pruebas y `pnpm run build` aprobó. React Doctor no pudo
+iniciar por el binding opcional de `oxc-parser` con macOS arm64/Node 18; no se
+modificaron dependencias para ese fallo externo.
+
+**Pendientes concretos:** comprobar que Render despliegue API `9a7539c` antes
+de usar `/practice` en producción; comprobar en navegador una sesión libre,
+timeout y navegación móvil; añadir presets editoriales persistidos y controles
+completos por los tipos de ritmo, notas, lectura y dirección; separar la
+evidencia de ruta de las estadísticas de práctica libre antes de permitir que
+las rutas dependan de ese nuevo modelo.
+
+## Relevo inmediato para compactación
+
+**Objetivo actual:** cerrar técnicamente la primera ruta de solfeo como una
+secuencia de fundamentos, lectura, ritmo, oído, escalas y armonía básica, sin instrumento ni evaluación de interpretación.
+
+**Avances confirmados:** la ruta publicada contiene diez temas ordenados:
+pulso, dirección, notas, lectura, ritmo, repaso, intervalos iniciales,
+aplicación de lectura y escucha, primera escala mayor y primer acorde mayor.
+Render tiene activa la API `7da1c0a`; el seed idempotente creó el tema 97,
+ejercicio 20 (`chord_identification`) y la lección «Primer acorde mayor».
+«Primera escala mayor» enlaza a esa lección. La lectura rítmica incluye patrones
+con redonda, guía de conteo y metrónomo visual local; el tempo se guarda sólo
+en `localStorage`.
+
+**Decisiones y límites:** las respuestas siguen siendo canónicas y evaluables
+por API. No se mide tempo, interpretación, MIDI ni micrófono. Las pruebas con
+estudiantes, comprensión y accesibilidad humana siguen diferidas por decisión
+de producto.
+
+**Validaciones:** API de la ruta aprobó 22 pruebas unitarias, compilación y 13
+e2e antes de publicarse; Render lo confirmó como `Live`. El seed y catálogo
+administrativo mostraron el décimo tema, ejercicio y lección. La API pública
+confirmó las posiciones 1–10 y una corrida de Do mayor con MIDI 60/64/67,
+pentagrama, audio, tres selecciones requeridas y cuatro intentos. El navegador
+mostró teclado, pentagrama, reproducción e instrucciones; no se envió respuesta
+ni reveló solución.
+
+**Bloqueos:** ninguno técnico. La revisión humana continúa intencionalmente
+pendiente por decisión de producto.
+
+**Auditoría de ruta:** la consulta pública recorrió los diez temas y comprobó
+que cada `nextLesson` apunta a la siguiente lección, con la última sin destino.
+Las lecciones tienen explicación, práctica y recap; el repaso contiene además
+una segunda práctica, de forma intencional. En navegador, el enlace de
+«Primeros intervalos al oído» abrió «Lee y escucha intervalos», que a su vez
+mostró el enlace a «Primera escala mayor». No se comprobaron avances ni se
+respondieron ejercicios.
+
+
+**Decisiones durables:** `ear_interval` puede mostrar las dos notas que reproduce
+cuando `presentation.showStaff` es verdadero. La práctica aplicada usa segunda
+mayor y quinta justa ascendentes, muestra ambas notas, reproduce el mismo par y
+conserva como única respuesta evaluable el nombre del intervalo. La escala de
+Do mayor reutiliza `scale_construction` y evalúa el conjunto de notas
+seleccionado, no su orden ni interpretación. El acorde de Do mayor reutiliza
+`chord_identification` y evalúa sólo sus tres notas, sin pedir nombre ni
+inversión. Ninguna práctica mide tempo, MIDI o micrófono.
+
+**Siguiente paso:** mantener la matriz de QA como puerta técnica de cada
+incremento y dejar las pruebas humanas de comprensión, accesibilidad, audio y
+umbrales para el ciclo final de validación.
+
+## Objetivo activo — extender la lectura rítmica guiada sin evaluar interpretación
+
+La primera ruta técnica está completa: pulso, dirección, notas, lectura, ritmo
+y repaso están publicados, sembrados y enlazados. Las pruebas humanas siguen
+diferidas por decisión de producto. El trabajo técnico inmediato es ampliar la
+lectura rítmica con una respuesta escrita evaluable, sin abrir evaluación de
+interpretación.
+
+Actualización operativa (7 de septiembre): la API declara explícitamente los
+campos de respuesta `pulsePosition` y `beatCount` y sus pruebas HTTP verifican
+el reenvío de respuestas de teclado, pentagrama, oído, dirección, pulso,
+conteo rítmico, escala y acorde, además de recargar, repetir y revelar una
+corrida. La validación local aprobó 20 pruebas unitarias, compilación y 13
+pruebas e2e. Se integró y publicó como API `3081948`; la salud pública y los
+seis temas ordenados respondieron correctamente desde Render.
+
+Implementación publicada: el runner de `rhythm_pulse` y `rhythm_count` ahora
+incluye un metrónomo visual opcional, con inicio/detención, cuatro tiempos y un
+tempo local de 40 a 120 bpm. No envía datos a la API, no altera progreso y no
+afirma evaluar tempo o interpretación. Frontend `e1218bc` aprobó compilación
+de producción y la web pública de Vercel respondió HTTP 200. React Doctor no
+pudo iniciar por el binding temporal de `oxc-parser` en macOS arm64.
+
+Implementación publicada: `rhythm_count` ofrece una guía de conteo desplegable
+que nombra cada figura y su duración antes de pedir la suma final. Conserva
+`beatCount` como única respuesta evaluada y se reinicia al cargar otra corrida.
+Frontend `618660d` aprobó compilación de producción y Vercel respondió HTTP
+200.
+
+Verificación por navegador: la práctica publicada cargó un patrón de cuatro
+figuras, opciones de respuesta e indicación explícita de que no evalúa tempo.
+El metrónomo inició y se detuvo correctamente, y la guía desplegó la duración
+de cada figura. No se eligió una respuesta, no se reveló solución y no cambió
+progreso durante esta comprobación.
+
+Implementación publicada: el tempo elegido para el metrónomo visual se guarda
+solamente en `localStorage` y se recupera en la siguiente práctica si está
+dentro del rango permitido. Frontend `5fa6459` aprobó compilación de producción
+y Vercel respondió HTTP 200; no hay cambio de API, progreso ni datos remotos.
 
 Implementación publicada: `rhythm_count` presenta negras, blancas,
 redondas y silencios de negra, y pide sumar los pulsos escritos. Añade el quinto
@@ -35,10 +241,11 @@ melódica y lectura en clave de sol) y la lección 24. Sus cuatro bloques fueron
 consultados por API pública en orden: explicación, escucha, lectura y recap.
 No se enviaron respuestas ni se alteró progreso durante la verificación.
 
-Implementación pendiente de publicar: el detalle de lección resuelve el
-siguiente enlace entre temas y la interfaz lo presenta. El seed ajusta la
-cadena completa pulso → dirección → notas → lectura → ritmo → repaso. API
-aprobó 20 pruebas unitarias, compilación y 4 e2e.
+Implementación publicada: el detalle de lección resuelve el siguiente enlace
+entre temas y la interfaz lo presenta. El seed ajustó la cadena completa pulso
+→ dirección → notas → lectura → ritmo → repaso. La API pública confirmó
+lectura → ritmo y ritmo → repaso con ID y código de tema correctos. API aprobó
+20 pruebas unitarias, compilación y 4 e2e.
 
 Avances confirmados desde el último relevo:
 
@@ -84,29 +291,12 @@ Decisiones y límites:
 
 Próximos pasos concretos:
 
-1. Realizar las pruebas humanas de comprensión, accesibilidad y umbrales del
+1. Continuar con la siguiente práctica musical técnicamente verificable,
+   manteniendo una alternativa sin instrumento.
+2. Mantener las pruebas humanas de comprensión, accesibilidad y umbrales para
+   el ciclo de validación final.
+2. Dejar las pruebas humanas de comprensión, accesibilidad y umbrales para el
    ciclo de validación final.
-2. Al restablecer la sesión administrativa, sembrar y verificar técnicamente
-   `rhythm_count`; después revisar con estudiantes la comprensión del orden,
-   feedback y umbrales antes de presentar dominio.
-
-## Relevo de sesión — checkpoint de contexto
-
-- Objetivo: preservar contexto automáticamente antes de compactar Codex.
-- Implementación: hook PreCompact automático y script determinista; actualiza
-  sólo el bloque delimitado de este documento. Guía: `.codex/README.md`.
-- Decisión: reutilizar este estado canónico; evitar un PROGRESS.md redundante.
-  El agente mantiene la síntesis semántica; no lanzar un Codex secundario ni
-  copiar mensajes del transcript para evitar recursión y filtración de secretos.
-- Alcance: configuración, script y documentación; sin cambios de producto,
-  commits ni promoción de ramas por instrucción expresa de esta entrega.
-- Pendiente: confiar en el hook mediante `/hooks` y verificar el primer disparo
-  automático real. Umbral de contexto opcional; configuración global intacta.
-- Validación de esta entrega: seis pruebas del hook aprobadas; sintaxis JSON y
-  Python correctas; dos ejecuciones manuales actualizan un único bloque;
-  `git diff --check` correcto. No se ejecutaron pruebas de producto porque no
-  cambió código de aplicación. Comando: `python3 .codex/hooks/test_checkpoint.py`.
-- Próximo paso: tras activar el hook, retomar el orden de producto descrito abajo.
 
 ## Dirección de producto confirmada
 
@@ -307,6 +497,7 @@ Contrato técnico publicado:
 
 ## Documentos fuente
 
+- `CLAUDE.md`: comandos y flujo específicos de Claude Code; importa `AGENTS.md`.
 - `AGENTS.md`: propósito, límites pedagógicos, arquitectura y reglas de
   trabajo.
 - `docs/roadmap-mvps.md`: alcance y puertas de validación por MVP.
@@ -315,47 +506,3 @@ Contrato técnico publicado:
   una compactación de contexto.
 - `../piano-app-api/AGENTS.md` y `../piano-app-api/README.md`: contrato de la
   API, esquema y estado de las migraciones.
-
-<!-- codex-checkpoint:start -->
-## Checkpoint automático de contexto
-
-_Last checkpoint: 2026-09-07 17:26:41 UTC_
-
-El relevo semántico de este documento sigue siendo la fuente canónica; reconciliar con Git.
-Sesión: manual-test; turno: subdir-test; trigger: auto.
-
-### Estado de implementación / archivos relevantes
-```text
- M AGENTS.md
- M docs/current-status.md
-?? .codex/
-
-```
-### Cambios sin preparar
-```text
- AGENTS.md              | 24 +++++++++++++++++++
- docs/current-status.md | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 86 insertions(+)
-
-```
-### Cambios preparados
-```text
-
-```
-### Historial reciente (identificadores)
-```text
-01dc510
-d84bf10
-32d8ecc
-ef554df
-75eb035
-
-```
-### Transcript / incertidumbre
-No proporcionado; usar el relevo mantenido por el agente.
-
-### Validación y próximos pasos
-- El hook no ejecuta build/tests y no declara resultados nuevos.
-- Leer el relevo de sesión y las validaciones previas; comprobar cambios reales y bloqueos.
-- Continuar el próximo paso autorizado; actualizar objetivo, decisiones y resultados al avanzar.
-<!-- codex-checkpoint:end -->
