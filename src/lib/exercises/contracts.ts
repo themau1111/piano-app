@@ -285,6 +285,8 @@ export type Topic = {
   code: string;
   title: string;
   description?: string;
+  /** Active exercises; only included by `GET /sections/:code/topics`. */
+  exercises?: Array<{ id: number; kind: ExerciseKind; title: string; mastery: MasteryRule }>;
 };
 
 export type ExerciseCatalogItem = {

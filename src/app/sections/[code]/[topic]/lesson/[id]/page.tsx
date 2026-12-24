@@ -1,11 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { use } from "react";
+import { use, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { evaluateLessonProgress, fetchLessonById } from "@/lib/api/api";
 import { useAuth } from "@/lib/auth-store";
-import type { LessonDetail } from "@/lib/exercises/contracts";
+import type { LessonBlock, LessonDetail } from "@/lib/exercises/contracts";
+import { writeLastLesson } from "@/lib/last-lesson";
+
+const blockLabels: Record<LessonBlock["kind"], string> = {
+  explanation: "Explicación",
+  exercise: "Práctica",
+  reflection: "Reflexión",
+  recap: "Resumen",
+};
 
 function contentText(content: Record<string, unknown>, key: "title" | "body") {
   const value = content[key];
@@ -44,13 +52,17 @@ function LessonContent({
   const progress = useMutation({ mutationFn: () => evaluateLessonProgress(lesson.id) });
   const missing = progress.data?.state.missing ?? [];
 
+  useEffect(() => {
+    writeLastLesson({ href: `/sections/${code}/${topic}/lesson/${lesson.id}`, title: lesson.title });
+  }, [code, topic, lesson.id, lesson.title]);
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 text-white">
       <Link href={`/sections/${code}/${topic}`} className="text-sm text-cyan-200 hover:text-cyan-100">
         ← Volver al tema
       </Link>
       <header className="mt-5 rounded-[28px] border border-white/10 bg-white/5 p-6">
-        <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70">{lesson.code}</p>
+        <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70">Lección</p>
         <h1 className="mt-2 text-3xl font-semibold">{lesson.title}</h1>
         <p className="mt-3 leading-6 text-white/70">{lesson.summary}</p>
         <p className="mt-4 rounded-xl bg-cyan-300/10 p-3 text-sm text-cyan-50">Objetivo: {lesson.objective}</p>
@@ -59,7 +71,7 @@ function LessonContent({
       <section className="mt-6 space-y-4">
         {lesson.blocks.map((block) => (
           <article key={block.id} className="rounded-[24px] border border-white/10 bg-white/5 p-5">
-            <p className="text-xs uppercase tracking-[0.18em] text-white/45">{block.kind}</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-white/45">{blockLabels[block.kind] ?? "Lección"}</p>
             {contentText(block.content, "title") && <h2 className="mt-2 text-xl font-medium">{contentText(block.content, "title")}</h2>}
             {contentText(block.content, "body") && <p className="mt-2 whitespace-pre-line leading-7 text-white/75">{contentText(block.content, "body")}</p>}
             {block.exercise && (

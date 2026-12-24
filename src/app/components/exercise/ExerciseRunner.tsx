@@ -283,7 +283,7 @@ export function ExerciseRunner({
       const res = await attemptExerciseRun(run.runId, answer);
       setRun(res.run);
       if (mode === "guest") {
-        writeLocalStats(exercise.id, res.run.feedback?.correct ?? res.ok);
+        writeLocalStats(exercise.id, res.run.feedback?.correct ?? res.ok, practice ? undefined : exercise.config.mastery);
       }
     } finally {
       setWorking(false);

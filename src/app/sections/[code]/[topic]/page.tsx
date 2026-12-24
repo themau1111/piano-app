@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { use, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { TopicStateBadge } from "@/app/components/TopicStateBadge";
+import { useExerciseProgress } from "@/app/hooks/useExerciseProgress";
 import { fetchExercisesByTopicId, fetchLessonsByTopicId, fetchTopicsBySectionCode } from "@/lib/api/api";
+import { topicState } from "@/lib/learning-state";
 
 export default function TopicPage({ params }: { params: Promise<{ code: string; topic: string }> }) {
   const { code, topic: topicCode } = use(params);
@@ -14,6 +17,9 @@ export default function TopicPage({ params }: { params: Promise<{ code: string; 
   });
 
   const topic = useMemo(() => topics?.find((item) => item.code === topicCode), [topics, topicCode]);
+
+  const { data: progress } = useExerciseProgress();
+  const state = topic && progress ? topicState(topic, progress) : null;
 
   const { data: exercises, isLoading } = useQuery({
     enabled: !!topic,
@@ -33,9 +39,10 @@ export default function TopicPage({ params }: { params: Promise<{ code: string; 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 text-white">
       <div className="rounded-[28px] border border-white/10 bg-white/5 p-6">
-        <p className="text-xs uppercase tracking-[0.22em] text-cyan-300/70">{topic.code}</p>
-        <h1 className="mt-2 text-3xl font-semibold">{topic.title}</h1>
+        <Link href={`/sections/${code}`} className="text-sm text-cyan-200 hover:text-cyan-100">← Volver a la ruta</Link>
+        <h1 className="mt-3 text-3xl font-semibold">{topic.title}</h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-white/70">{topic.description}</p>
+        {state && <div className="mt-4"><TopicStateBadge state={state} /></div>}
       </div>
 
       {!!lessons?.length && (
@@ -46,8 +53,7 @@ export default function TopicPage({ params }: { params: Promise<{ code: string; 
           </div>
           {lessons.map((lesson) => (
             <article key={lesson.id} className="rounded-[24px] border border-cyan-300/20 bg-cyan-300/5 p-5">
-              <p className="text-xs uppercase tracking-[0.18em] text-cyan-100/60">{lesson.code}</p>
-              <h3 className="mt-2 text-xl font-medium">{lesson.title}</h3>
+              <h3 className="text-xl font-medium">{lesson.title}</h3>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-white/70">{lesson.summary}</p>
               <p className="mt-3 text-sm text-cyan-50/90">Objetivo: {lesson.objective}</p>
               <Link

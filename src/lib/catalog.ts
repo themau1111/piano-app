@@ -10,3 +10,47 @@ export function visibleSections<T extends { code: string }>(sections: T[]) {
     .filter((section) => !DUPLICATED_SECTION_CODES.has(section.code))
     .sort((left, right) => Number(right.code === MAIN_ROUTE_CODE) - Number(left.code === MAIN_ROUTE_CODE));
 }
+
+export type RouteStage = { title: string; description: string };
+
+const MAIN_ROUTE_STAGES: Array<RouteStage & { topicCodes: string[] }> = [
+  {
+    title: "Escuchar y contar",
+    description: "Siente el pulso, distingue si el sonido sube o baja y nombra las notas.",
+    topicCodes: ["pulse-and-silence", "height-and-direction", "natural-notes"],
+  },
+  {
+    title: "Leer",
+    description: "Lleva esas notas y duraciones al pentagrama.",
+    topicCodes: ["first-treble-reading", "first-rhythm-reading", "first-solfege-review"],
+  },
+  {
+    title: "Intervalos y escalas",
+    description: "Reconoce distancias entre sonidos y arma tu primera escala.",
+    topicCodes: ["first-listening-intervals", "read-and-listen-intervals", "first-major-scale"],
+  },
+  {
+    title: "Acordes",
+    description: "Junta tres notas y escucha cómo suenan a la vez.",
+    topicCodes: ["first-major-chord"],
+  },
+];
+
+/**
+ * Groups the main route in stages. Other sections stay as one untitled group,
+ * and topics without a stage go last so new content is never hidden.
+ */
+export function groupTopicsByStage<T extends { code: string }>(sectionCode: string, topics: T[]) {
+  if (sectionCode !== MAIN_ROUTE_CODE) return [{ stage: null, topics }];
+
+  const staged = new Set(MAIN_ROUTE_STAGES.flatMap((stage) => stage.topicCodes));
+  const groups: Array<{ stage: RouteStage | null; topics: T[] }> = MAIN_ROUTE_STAGES.map((stage, index) => ({
+    stage: { title: `Etapa ${index + 1}: ${stage.title}`, description: stage.description },
+    topics: topics.filter((topic) => stage.topicCodes.includes(topic.code)),
+  }));
+  groups.push({
+    stage: { title: "Más temas", description: "Otros temas de esta ruta." },
+    topics: topics.filter((topic) => !staged.has(topic.code)),
+  });
+  return groups.filter((group) => group.topics.length > 0);
+}

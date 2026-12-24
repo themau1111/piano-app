@@ -2,6 +2,22 @@
 
 Actualizado: 24 de diciembre de 2026 (UTC).
 
+## Etapas, estado y «Practica hoy» — 24 de diciembre
+
+- En rama de trabajo `claude/project-thread-qpbeqg` de ambos repositorios, sin
+  publicar. Requiere publicar primero la API: aporta `exercises` por tema en
+  `GET /sections/:code/topics` y el filtro `section` en `/me/practice-queue`. Sin
+  ella no hay estados y «Practica hoy» del invitado sale vacía. Sin migraciones.
+- Frontend: cuatro etapas en solfeo, estado por tema, retomar la última lección,
+  `/today` y nombres legibles en vez de códigos internos. El menú de escritorio
+  aparece desde 1024 px.
+- API: la práctica libre de Acordes respeta las fundamentales elegidas (antes
+  siempre pedía Do) y la práctica libre ya no otorga dominio de la ruta.
+- Validado con `npm run build`, `npm test`, pruebas de la API y Chromium contra
+  servicios simulados, como invitado y con sesión simulada, a 390, 768 y 1200 px.
+- Pendiente: comprobarlo con la API y una cuenta reales. Los invitados con
+  historial previo verán «Dominado» tras su siguiente acierto que cumpla la regla.
+
 ## Afinador de voz — 24 de diciembre
 
 - Nueva página `/tuner`, enlazada en el menú y en Ejercicios. Sólo frontend.

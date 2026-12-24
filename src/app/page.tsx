@@ -6,11 +6,15 @@ import { IntervalBranchMap } from "./components/home/IntervalBranchMap";
 import { useEffect, useRef, useState } from "react";
 import * as Tone from "tone";
 import { MAIN_ROUTE_CODE } from "@/lib/catalog";
+import { readLastLesson, type LastLesson } from "@/lib/last-lesson";
 
 export default function HomePage() {
   const [activeHeroNotes, setActiveHeroNotes] = useState<Set<number>>(new Set());
   const [lastPlayedNotes, setLastPlayedNotes] = useState<string[]>([]);
+  const [lastLesson, setLastLesson] = useState<LastLesson | null>(null);
   const previousHeroNoteCount = useRef(0);
+
+  useEffect(() => setLastLesson(readLastLesson()), []);
 
   useEffect(() => {
     const isAddingNotes = activeHeroNotes.size > previousHeroNoteCount.current;
@@ -36,11 +40,20 @@ export default function HomePage() {
               Explora, escucha y practica a tu ritmo. Empieza sin cuenta; crea un perfil sólo cuando quieras guardar tu camino.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={`/sections/${MAIN_ROUTE_CODE}`} className="rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-medium text-slate-950">Continuar ruta</Link>
+              <Link href={lastLesson?.href ?? `/sections/${MAIN_ROUTE_CODE}`} className="rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-medium text-slate-950">Continuar ruta</Link>
+              <Link href="/today" className="rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium text-white/80 hover:bg-white/5">
+                Practica hoy
+              </Link>
               <Link href="/practice" className="rounded-2xl border border-white/15 px-5 py-3 text-sm font-medium text-white/80 hover:bg-white/5">
                 Ejercicios
               </Link>
             </div>
+            {lastLesson && (
+              <p className="mt-3 text-sm text-white/65">
+                Sigues en «{lastLesson.title}».{" "}
+                <Link href={`/sections/${MAIN_ROUTE_CODE}`} className="text-cyan-200 underline underline-offset-4 hover:text-cyan-100">Ver toda la ruta</Link>
+              </p>
+            )}
           </div>
           <HomeHeroPiano
             active={activeHeroNotes}

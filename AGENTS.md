@@ -59,7 +59,7 @@ registrada en Supabase Auth como `Site URL` y en la lista de `Redirect URLs`.
 `Inicio → sección → tema → plantilla de ejercicio → ejecución → feedback →
 progreso / cola de práctica`
 
-- Inicio: dos entradas, **Continuar ruta** y **Ejercicios**, junto al piano de
+- Inicio: tres entradas, **Continuar ruta**, **Practica hoy** y **Ejercicios**, junto al piano de
   portada, que conserva la última combinación de dos o más notas y muestra un
   mapa de intervalos entre ellas (`src/app/page.tsx`). En móvil, el piano
   incluye captura para sostener notas, una acción para limpiar y una vista
@@ -77,6 +77,16 @@ progreso / cola de práctica`
   **Continuar ruta** abre `solfege-foundations`. El menú oculta `intermediate` y
   `advanced` mientras repitan los temas de `basic`; siguen accesibles por URL
   (`src/lib/catalog.ts`).
+- Etapas y estado: la ruta principal agrupa sus temas en cuatro etapas
+  (`groupTopicsByStage` en `src/lib/catalog.ts`); los temas sin etapa aparecen en
+  «Más temas». Cada tema muestra **Sin empezar**, **En práctica** o **Dominado**
+  (`src/lib/learning-state.ts`). Ningún tema se bloquea, un error posterior no
+  quita el dominio y la práctica libre no lo otorga.
+- **Continuar ruta** retoma la última lección abierta en ese dispositivo
+  (`src/lib/last-lesson.ts`); si no hay ninguna, abre la ruta.
+- Practica hoy: `/today` propone hasta tres repasos y dos actividades de la ruta.
+  Con cuenta usa `/me/practice-queue?section=`; como invitado, los datos del
+  dispositivo.
 - Notación: con el idioma en español, las notas y acordes se muestran como Do,
   Re, Mi; en inglés, con letras (`src/lib/notation.ts`). La API sigue usando
   letras y el cliente sólo adapta lo que se ve.

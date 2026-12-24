@@ -153,8 +153,8 @@ export async function getMyProgress() {
   return apiFetch<ProgressResponse>("/me/progress", undefined, { auth: true });
 }
 
-export async function getPracticeQueue() {
-  return apiFetch<PracticeQueueResponse>("/me/practice-queue", undefined, { auth: true });
+export async function getPracticeQueue(sectionCode: string) {
+  return apiFetch<PracticeQueueResponse>(`/me/practice-queue?section=${encodeURIComponent(sectionCode)}`, undefined, { auth: true });
 }
 
 export async function getMyPreferences() {

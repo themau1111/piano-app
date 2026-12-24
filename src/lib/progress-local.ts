@@ -1,51 +1,60 @@
-type Stats = { total: number; correct: number; streak: number; lastPlayedAt: string };
+import type { MasteryRule } from "@/lib/exercises/contracts";
 
-const statsKeyPrefix = "ex_";
-const statsKeySuffix = "_stats";
+export type LocalStats = {
+  total: number;
+  correct: number;
+  streak: number;
+  lastPlayedAt: string;
+  masteredAt?: string | null;
+};
 
-export function readLocalStats(exerciseId: number): Stats | null {
+const statsKeyPattern = /^ex_(\d+)_stats$/;
+
+export function readLocalStats(exerciseId: number): LocalStats | null {
   if (typeof window === "undefined") return null;
   const raw = localStorage.getItem(`ex_${exerciseId}_stats`);
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as Stats;
+    return JSON.parse(raw) as LocalStats;
   } catch {
     return null;
   }
 }
 
-export function writeLocalStats(exerciseId: number, correct: boolean) {
+/**
+ * Pass the mastery rule only for guided exercises: free practice counts as
+ * activity, but never completes a topic. The API follows the same rule.
+ */
+export function writeLocalStats(exerciseId: number, correct: boolean, mastery?: MasteryRule) {
   if (typeof window === "undefined") return null;
-  const cur = readLocalStats(exerciseId) ?? { total: 0, correct: 0, streak: 0, lastPlayedAt: new Date().toISOString() };
-  const next: Stats = {
+  const now = new Date().toISOString();
+  const cur = readLocalStats(exerciseId) ?? { total: 0, correct: 0, streak: 0, lastPlayedAt: now };
+  const next: LocalStats = {
     total: cur.total + 1,
     correct: cur.correct + (correct ? 1 : 0),
     streak: correct ? cur.streak + 1 : 0,
-    lastPlayedAt: new Date().toISOString(),
+    lastPlayedAt: now,
+    masteredAt: cur.masteredAt ?? null,
   };
+  if (
+    mastery &&
+    next.total >= mastery.minAttempts &&
+    next.correct / next.total >= mastery.minAccuracy &&
+    next.streak >= mastery.minStreak
+  ) {
+    next.masteredAt = now;
+  }
   localStorage.setItem(`ex_${exerciseId}_stats`, JSON.stringify(next));
   return next;
 }
 
-export function getLocalProgressSummary() {
-  if (typeof window === "undefined") return { attempted: 0, mastered: 0, accuracy: 0 };
-
-  const stats = Object.keys(localStorage)
-    .filter((key) => key.startsWith(statsKeyPrefix) && key.endsWith(statsKeySuffix))
-    .map((key) => {
-      try {
-        return JSON.parse(localStorage.getItem(key) ?? "") as Stats;
-      } catch {
-        return null;
-      }
-    })
-    .filter((item): item is Stats => Boolean(item));
-
-  const total = stats.reduce((sum, item) => sum + item.total, 0);
-  const correct = stats.reduce((sum, item) => sum + item.correct, 0);
-  return {
-    attempted: stats.length,
-    mastered: stats.filter((item) => item.streak >= 3).length,
-    accuracy: total ? correct / total : 0,
-  };
+export function readAllLocalStats() {
+  const stats = new Map<number, LocalStats>();
+  if (typeof window === "undefined") return stats;
+  Object.keys(localStorage).forEach((key) => {
+    const id = Number(key.match(statsKeyPattern)?.[1]);
+    const item = id ? readLocalStats(id) : null;
+    if (item) stats.set(id, item);
+  });
+  return stats;
 }
