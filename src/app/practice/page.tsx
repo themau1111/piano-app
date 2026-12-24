@@ -21,6 +21,10 @@ export default function PracticePage() {
       <h1 className="mt-2 text-3xl font-semibold">Elige una habilidad y hazla tuya.</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">Cada sesión es nueva. Elige qué practicar, cuántos ejercicios hacer, intentos y límite de tiempo.</p>
     </section>
+    <Link href="/tuner" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-white/10 bg-white/5 p-5 transition hover:bg-white/10">
+      <span><span className="block text-xl font-medium">Afinador de voz</span><span className="mt-1 block text-sm leading-6 text-white/65">Canta y comprueba qué nota das y si está afinada.</span></span>
+      <span className="text-sm font-medium text-cyan-200">Abrir afinador →</span>
+    </Link>
     {isLoading ? <p className="mt-6 text-white/70">Cargando prácticas…</p> : <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {Array.from(byKind.entries()).map(([kind, preset]) => <Link key={kind} href={`/practice/${preset.exerciseId}`} className="rounded-[24px] border border-white/10 bg-white/5 p-5 transition hover:-translate-y-0.5 hover:bg-white/10">
         <p className="text-xs uppercase tracking-[.18em] text-cyan-200/70">Ejercicio configurable</p>

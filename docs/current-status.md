@@ -1,6 +1,14 @@
 # Estado actual y relevo de implementación
 
-Actualizado: 23 de diciembre de 2026 (UTC).
+Actualizado: 24 de diciembre de 2026 (UTC).
+
+## Afinador de voz — 24 de diciembre
+
+- Nueva página `/tuner`, enlazada en el menú y en Ejercicios. Sólo frontend.
+  Detalle en [`voice-tuner.md`](voice-tuner.md).
+- Validado con `npm test`, `npm run build` y Chromium con un micrófono simulado
+  (voz sintética y ruido de ventilador), en escritorio y a 390 px.
+- Pendiente: probar con voces reales, en iPhone y Android, y en cuartos ruidosos.
 
 ## Reconciliación con Git — 23 de diciembre
 
