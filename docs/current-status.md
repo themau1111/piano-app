@@ -4,10 +4,10 @@ Actualizado: 24 de diciembre de 2026 (UTC).
 
 ## Etapas, estado y «Practica hoy» — 24 de diciembre
 
-- En rama de trabajo `claude/project-thread-qpbeqg` de ambos repositorios, sin
-  publicar. Requiere publicar primero la API: aporta `exercises` por tema en
-  `GET /sections/:code/topics` y el filtro `section` en `/me/practice-queue`. Sin
-  ella no hay estados y «Practica hoy» del invitado sale vacía. Sin migraciones.
+- Publicado en `development` y `main` de ambos repositorios (API `a5868cb`), con
+  permiso del usuario y sin migraciones. El frontend necesita esa API: aporta
+  `exercises` por tema en `GET /sections/:code/topics` y el filtro `section` en
+  `/me/practice-queue`.
 - Frontend: cuatro etapas en solfeo, estado por tema, retomar la última lección,
   `/today` y nombres legibles en vez de códigos internos. El menú de escritorio
   aparece desde 1024 px.
@@ -15,7 +15,7 @@ Actualizado: 24 de diciembre de 2026 (UTC).
   siempre pedía Do) y la práctica libre ya no otorga dominio de la ruta.
 - Validado con `npm run build`, `npm test`, pruebas de la API y Chromium contra
   servicios simulados, como invitado y con sesión simulada, a 390, 768 y 1200 px.
-- Pendiente: comprobarlo con la API y una cuenta reales. Los invitados con
+- Pendiente: comprobarlo con una cuenta real. Los invitados con
   historial previo verán «Dominado» tras su siguiente acierto que cumpla la regla.
 
 ## Afinador de voz — 24 de diciembre
