@@ -179,7 +179,7 @@ export function useVoiceTuner(targetMidi: number | null) {
         const reading = tracker.push(now, frame.frequency);
         trace = trace.filter((point) => now - point.time <= TRACE_MS);
         if (reading) trace.push({ time: now, pitch: reading.pitch });
-        if (reading || frame.rms < 0.01) unclearSince = null;
+        if (reading || !frame.aboveNoise) unclearSince = null;
         else unclearSince ??= now;
 
         const targetNote = target.current;

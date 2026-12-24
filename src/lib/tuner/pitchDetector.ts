@@ -61,6 +61,8 @@ export type PitchFrame = {
   /** How periodic the cleaned sound is, 0 to 1. */
   clarity: number;
   rms: number;
+  /** Whether the sound rises above the learnt noise, pitched or not. */
+  aboveNoise: boolean;
 };
 
 /** Smallest FFT-friendly window that holds several periods of a low voice. */
@@ -129,7 +131,7 @@ export class PitchDetector {
   /** `previousHz` favours continuity between frames. */
   analyze(samples: ArrayLike<number>, previousHz: number | null = null): PitchFrame {
     const rms = this.computePower(samples);
-    if (rms < SILENCE_RMS) return { frequency: null, clarity: 0, rms };
+    if (rms < SILENCE_RMS) return { frequency: null, clarity: 0, rms, aboveNoise: false };
 
     const { re, im, power, noise, fftSize } = this;
     re.fill(0);
@@ -145,16 +147,16 @@ export class PitchDetector {
     }
     if (signalEnergy <= noiseEnergy * MIN_SIGNAL_TO_NOISE) {
       this.followNoise();
-      return { frequency: null, clarity: 0, rms };
+      return { frequency: null, clarity: 0, rms, aboveNoise: false };
     }
     this.fft(re, im);
 
     const best = this.bestPeriod(previousHz);
     if (!best || best.clarity < MIN_CLARITY) {
       this.followNoise();
-      return { frequency: null, clarity: best?.clarity ?? 0, rms };
+      return { frequency: null, clarity: best?.clarity ?? 0, rms, aboveNoise: true };
     }
-    return { frequency: this.sampleRate / best.lag, clarity: Math.min(1, best.clarity), rms };
+    return { frequency: this.sampleRate / best.lag, clarity: Math.min(1, best.clarity), rms, aboveNoise: true };
   }
 
   private computePower(samples: ArrayLike<number>) {

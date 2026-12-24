@@ -81,3 +81,11 @@ test("the hold survives a short slip and restarts after a long one", () => {
   hold.push(3000, 0);
   assert.equal(hold.push(5000, 0), 0);
 });
+
+test("learnt noise alone does not count as an unclear voice", () => {
+  const detector = new PitchDetector(RATE);
+  detector.learnNoise(frames(noise("fan", 1, 99), detector.size));
+  const heard = frames(noise("fan", 2), detector.size).filter((frame) => detector.analyze(frame).aboveNoise);
+  assert.ok(heard.length <= 2, `${heard.length} frames`);
+  assert.ok(detector.analyze(mix(voice(1, () => 220), noise("fan", 1), 0).subarray(RATE / 2)).aboveNoise);
+});
