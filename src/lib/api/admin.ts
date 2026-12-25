@@ -98,3 +98,5 @@ export const seedBasic = () =>
   authFetch("/admin/seed/basic", { method: "POST" });
 export const seedSolfegeFoundations = () =>
   authFetch("/admin/seed/solfege-foundations", { method: "POST" });
+export const seedSolfegeExpansion = () =>
+  authFetch("/admin/seed/solfege-expansion", { method: "POST" });

@@ -7,6 +7,7 @@ export const exerciseTitles: Record<ExerciseKind, string> = {
   melodic_direction: "Dirección melódica",
   rhythm_pulse: "Pulso y silencio",
   rhythm_count: "Conteo rítmico",
+  melody_match: "Lee y compara la melodía",
   scale_construction: "Escalas",
   chord_identification: "Acordes",
 };

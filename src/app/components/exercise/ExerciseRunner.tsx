@@ -27,7 +27,7 @@ import { useAuth } from "@/lib/auth-store";
 import { useKeyboardPreferences } from "@/app/hooks/useKeyboardPreferences";
 import { KeyboardControls } from "@/app/components/keyboard/KeyboardControls";
 import { displayExerciseTitle } from "@/lib/exercises/display";
-import { earTypeTitles, isEarTypeConfig, scaleTypeNames, soundTypeName } from "@/lib/exercises/sound-types";
+import { earTypeTitles, formatProgression, isEarTypeConfig, scaleTypeNames, soundTypeName, typeOptionLabel } from "@/lib/exercises/sound-types";
 import { useNotationLocale } from "@/app/hooks/useNotationLocale";
 import { formatChord, formatNote, formatPromptText, type NotationLocale } from "@/lib/notation";
 
@@ -43,7 +43,7 @@ function normalizeSelection(selection: Set<number>) {
 
 const intervalSemitones: Record<string, number> = { m2: 1, M2: 2, m3: 3, M3: 4, P4: 5, TT: 6, P5: 7, m6: 8, M6: 9, m7: 10, M7: 11, P8: 12 };
 
-const intervalNames: Record<string, string> = { m2: "2.ª menor", M2: "2.ª mayor", m3: "3.ª menor", M3: "3.ª mayor", P4: "4.ª justa", P5: "5.ª justa", P8: "Octava justa" };
+const intervalNames: Record<string, string> = { m2: "2.ª menor", M2: "2.ª mayor", m3: "3.ª menor", M3: "3.ª mayor", P4: "4.ª justa", TT: "Tritono", P5: "5.ª justa", m6: "6.ª menor", M6: "6.ª mayor", m7: "7.ª menor", M7: "7.ª mayor", P8: "Octava justa" };
 const chordQualityNames: Record<string, string> = { maj: "mayores", min: "menores", dim: "disminuidos", aug: "aumentados", "7": "séptima", maj7: "séptima mayor", m7: "séptima menor" };
 
 function practiceConfigurationSummary(kind: ExerciseDetail["kind"], config: Record<string, unknown> | undefined, locale: NotationLocale) {
@@ -76,6 +76,7 @@ function practiceConfigurationSummary(kind: ExerciseDetail["kind"], config: Reco
     case "staff_note": return "Lectura en clave de sol";
     case "rhythm_pulse": return "Cuatro pulsos";
     case "rhythm_count": return "Figuras y silencios";
+    case "melody_match": return "Lectura y escucha";
   }
 }
 
@@ -397,10 +398,14 @@ export function ExerciseRunner({
     normalizeSelection(selected).length >= ("minSelections" in run.input ? run.input.minSelections : 1);
   const isRunActive = run?.status === "active";
 
-  const selectedLabels = normalizeSelection(selected).map((midi) => formatNote(midiToLabel(midi), locale));
+  // Fa mayor and the major scales on a flat are written with flats, not sharps.
+  const usesFlats = run?.prompt.kind === "scale_construction" && /escala de (F|[A-G]b) mayor/.test(run.prompt.text);
+  const writtenLabel = (midi: number) => (usesFlats ? midiToLabel(midi).replace(/^([A-G])#/, (_, letter: string) => `${letter === "G" ? "A" : String.fromCharCode(letter.charCodeAt(0) + 1)}b`) : midiToLabel(midi));
+  const selectedLabels = normalizeSelection(selected).map((midi) => formatNote(writtenLabel(midi), locale));
   const scaleNoteResults = new Map((run?.feedback?.noteResults ?? []).map(({ midi, correct }) => [midi, correct]));
   const selectedStaffNotes = normalizeSelection(selected).map((midi) => ({
     midi,
+    ...(usesFlats ? { label: writtenLabel(midi) } : {}),
     ...(run?.prompt.kind === "scale_construction" && scaleNoteResults.has(midi)
       ? { result: scaleNoteResults.get(midi) ? "correct" as const : "incorrect" as const }
       : {}),
@@ -428,13 +433,15 @@ export function ExerciseRunner({
   const revealLabel = isEarType && run?.prompt.kind === "scale_construction" && rawRevealLabel
     ? rawRevealLabel.replace(/^[A-G][#b]?/, (root) => formatNote(root, locale))
     : run?.prompt.kind === "chord_identification" && rawRevealLabel
-    ? formatChord(rawRevealLabel, locale, requiresChordName)
+    ? rawRevealLabel.includes("-") ? formatProgression(rawRevealLabel, locale) : formatChord(rawRevealLabel, locale, requiresChordName)
     : rawRevealLabel?.split(" - ").map((label) => formatNote(label, locale)).join(" - ");
   // The run carries the chord's notes from the start: draw them only once it is
   // resolved. Until then the staff shows what the student has selected.
+  // Here the written melody is the question, so it is visible from the start.
+  const isMelody = run?.prompt.kind === "melody_match";
   const isChord = run?.prompt.kind === "chord_identification";
   const chordResolved = run?.status === "solved" || run?.status === "revealed" || (isEarType && run?.status === "exhausted") || Boolean(run?.feedback?.reveal);
-  const promptStaffNotes = (isChord || isEarType) && !chordResolved ? undefined : run?.presentation.staffNotes;
+  const promptStaffNotes = (isChord || isEarType) && !isMelody && !chordResolved ? undefined : run?.presentation.staffNotes;
   const staffHidden = (practice?.config?.presentation as { showStaff?: boolean } | undefined)?.showStaff === false;
   const nextStep = run?.feedback?.nextStep
     ? `Paso siguiente: ${run.feedback.nextStep}`
@@ -485,7 +492,7 @@ export function ExerciseRunner({
       <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
         <p className="mb-3 text-sm text-white/70">{run.presentation.instructions}</p>
         {promptStaffNotes?.length ? (
-          <StaffPrompt notes={directionalStaffNotes ?? promptStaffNotes} clef={run.presentation.clef ?? "treble"} separateNotes={run.prompt.kind === "ear_interval" || run.prompt.kind === "melodic_direction" || run.prompt.kind === "scale_construction"} variant={run.feedback ? (run.feedback.correct || run.status === "revealed" || isChord || isEarType ? "selected" : "incorrect") : "default"} onPlay={(notes) => { void playEvents(notes.map((note, index) => ({ midi: note.midi, atMs: index * 550, durationMs: 500 }))).catch(() => setAudioError(true)); }} />
+          <StaffPrompt notes={directionalStaffNotes ?? promptStaffNotes} clef={run.presentation.clef ?? "treble"} separateNotes={run.prompt.kind === "ear_interval" || run.prompt.kind === "melodic_direction" || run.prompt.kind === "scale_construction" || isMelody} variant={run.feedback && !isMelody ? (run.feedback.correct || run.status === "revealed" || isChord || isEarType ? "selected" : "incorrect") : "default"} onPlay={(notes) => { void playEvents(notes.map((note, index) => ({ midi: note.midi, atMs: index * 550, durationMs: 500 }))).catch(() => setAudioError(true)); }} />
         ) : showSelectionOnStaff && !staffHidden && displayedStaffNotes.length ? (
           <StaffPrompt notes={displayedStaffNotes} clef="treble" separateNotes={run.prompt.kind === "scale_construction"} variant={run.prompt.kind === "scale_construction" ? "default" : !run.feedback ? "default" : run.feedback && !run.feedback.correct ? "incorrect" : "selected"} onPlay={(notes) => { void playEvents(notes.map((note) => ({ midi: note.midi, atMs: 0, durationMs: 900 }))).catch(() => setAudioError(true)); }} />
         ) : null}
@@ -555,7 +562,7 @@ export function ExerciseRunner({
                 intervalChoice === option ? "border-cyan-300 bg-cyan-300/10 text-cyan-100" : "border-white/10 bg-white/5 hover:bg-white/10"
               )}
             >
-              {option}
+              {locale === "es" ? intervalNames[option] ?? option : option}
             </button>
           ))}
         </div>
@@ -605,7 +612,7 @@ export function ExerciseRunner({
                 typeChoice === option ? "border-cyan-300 bg-cyan-300/10 text-cyan-100" : "border-white/10 bg-white/5 hover:bg-white/10"
               )}
             >
-              {soundTypeName(run.exercise.kind, option)}
+              {typeOptionLabel(run.exercise.kind, option, locale)}
             </button>
           ))}
         </div>
@@ -626,8 +633,8 @@ export function ExerciseRunner({
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3" aria-label="Patrón rítmico escrito">
             {run.prompt.symbols.map((symbol, index) => {
-              const label = symbol === "half" ? "blanca, dos pulsos" : symbol === "whole" ? "redonda, cuatro pulsos" : symbol === "rest-quarter" ? "silencio de negra, un pulso" : "negra, un pulso";
-              const glyph = symbol === "half" ? "𝅗𝅥" : symbol === "whole" ? "𝅝" : symbol === "rest-quarter" ? "𝄽" : "♩";
+              const label = symbol === "half" ? "blanca, dos pulsos" : symbol === "whole" ? "redonda, cuatro pulsos" : symbol === "rest-quarter" ? "silencio de negra, un pulso" : symbol === "eighths" ? "dos corcheas, un pulso" : "negra, un pulso";
+              const glyph = symbol === "half" ? "𝅗𝅥" : symbol === "whole" ? "𝅝" : symbol === "rest-quarter" ? "𝄽" : symbol === "eighths" ? "♫" : "♩";
               return <span key={`${symbol}-${index}`} aria-label={label} className="flex h-14 min-w-12 items-center justify-center rounded-xl border border-cyan-200/40 bg-cyan-300/10 px-3 text-3xl text-cyan-50">{glyph}</span>;
             })}
           </div>
@@ -646,7 +653,7 @@ export function ExerciseRunner({
               <ol className="mt-2 flex flex-wrap gap-2" aria-label="Guía de duración por figura">
                 {run.prompt.symbols.map((symbol, index) => {
                   const beats = symbol === "half" ? 2 : symbol === "whole" ? 4 : 1;
-                  const name = symbol === "half" ? "Blanca" : symbol === "whole" ? "Redonda" : symbol === "rest-quarter" ? "Silencio de negra" : "Negra";
+                  const name = symbol === "half" ? "Blanca" : symbol === "whole" ? "Redonda" : symbol === "rest-quarter" ? "Silencio de negra" : symbol === "eighths" ? "Dos corcheas" : "Negra";
                   return <li key={`guide-${symbol}-${index}`} className="rounded-lg bg-white/10 px-2 py-1">{name}: {beats} {beats === 1 ? "pulso" : "pulsos"}</li>;
                 })}
               </ol>

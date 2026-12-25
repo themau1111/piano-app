@@ -10,6 +10,7 @@ import {
   listSectionsFull,
   previewExercise,
   seedBasic,
+  seedSolfegeExpansion,
   seedSolfegeFoundations,
   toggleExercise,
   replaceLessonBlocks,
@@ -39,6 +40,7 @@ const KIND_OPTIONS: Array<{ value: FormKind; label: string }> = [
   { value: "melodic_direction", label: "Melodic Direction" },
   { value: "rhythm_pulse", label: "Rhythm Pulse" },
   { value: "rhythm_count", label: "Rhythm Count" },
+  { value: "melody_match", label: "Melody Match" },
   { value: "scale_construction", label: "Scale Construction" },
   { value: "chord_identification", label: "Chord Identification" },
 ];
@@ -132,6 +134,13 @@ function defaultConfig(kind: FormKind): ExerciseTemplateConfig {
         skillCode: "rhythm-count-1", levelIndex: 1, generator: kind,
         constraints: { patterns: [["quarter", "quarter", "quarter", "quarter"], ["half", "half"], ["whole"], ["half", "quarter", "rest-quarter"], ["quarter", "rest-quarter", "quarter", "quarter"]] },
         presentation: { instructions: "Cuenta cuánto dura cada figura y silencio antes de elegir.", attemptsAllowed: 4 },
+        mastery: { minAttempts: 6, minAccuracy: 0.8, minStreak: 2 },
+      };
+    case "melody_match":
+      return {
+        skillCode: "melody-match-1", levelIndex: 1, generator: kind,
+        constraints: { changes: ["same", "pitch", "rhythm"], rhythms: [["quarter", "quarter", "half"], ["half", "quarter", "quarter"], ["quarter", "eighths", "half"]], range: { minMidi: 60, maxMidi: 67 }, melodies: [] },
+        presentation: { instructions: "Sigue las notas escritas mientras escuchas y decide si suena lo mismo.", attemptsAllowed: 4 },
         mastery: { minAttempts: 6, minAccuracy: 0.8, minStreak: 2 },
       };
     case "scale_construction":
@@ -274,6 +283,11 @@ function AdminCatalogView() {
     onSuccess: invalidateCatalog,
   });
 
+  const seedExpansionMutation = useMutation({
+    mutationFn: seedSolfegeExpansion,
+    onSuccess: invalidateCatalog,
+  });
+
   function setCommon<K extends keyof ExerciseTemplateConfig>(key: K, value: ExerciseTemplateConfig[K]) {
     setExerciseConfig((prev) => ({ ...prev, [key]: value }));
   }
@@ -306,6 +320,9 @@ function AdminCatalogView() {
             </button>
             <button onClick={() => seedSolfegeMutation.mutate()} className="rounded-2xl border border-cyan-300/30 px-4 py-2 text-sm text-cyan-100 hover:bg-cyan-300/10">
               {seedSolfegeMutation.isPending ? "Sembrando…" : "Seed fundamentos de solfeo"}
+            </button>
+            <button onClick={() => seedExpansionMutation.mutate()} disabled={seedExpansionMutation.isPending} className="rounded-2xl border border-cyan-300/30 px-4 py-2 text-sm text-cyan-100 hover:bg-cyan-300/10">
+              {seedExpansionMutation.isPending ? "Añadiendo…" : seedExpansionMutation.isSuccess ? "Temas añadidos" : seedExpansionMutation.isError ? "No se pudo: reintentar" : "Añadir nueve temas de solfeo"}
             </button>
             <button onClick={() => invalidateCatalog()} className="rounded-2xl bg-cyan-300 px-4 py-2 text-sm font-medium text-slate-950">
               Refrescar

@@ -5,6 +5,7 @@ export type ExerciseKind =
   | "melodic_direction"
   | "rhythm_pulse"
   | "rhythm_count"
+  | "melody_match"
   | "scale_construction"
   | "chord_identification";
 
@@ -41,6 +42,19 @@ export type ExerciseTemplateConfig =
       mastery: MasteryRule;
     }
   | { skillCode: string; levelIndex: number; generator: "rhythm_pulse"; constraints: { beats: 4; silencePositions: number[] }; presentation: TemplatePresentation; mastery: MasteryRule }
+  | {
+      skillCode: string;
+      levelIndex: number;
+      generator: "melody_match";
+      constraints: {
+        changes: Array<"same" | "pitch" | "rhythm">;
+        rhythms: string[][];
+        range: { minMidi: number; maxMidi: number };
+        melodies: Array<{ notes: string[]; rhythm: string[]; chords?: string[] }>;
+      };
+      presentation: TemplatePresentation;
+      mastery: MasteryRule;
+    }
   | { skillCode: string; levelIndex: number; generator: "rhythm_count"; constraints: { patterns: string[][] }; presentation: TemplatePresentation; mastery: MasteryRule }
   | {
       skillCode: string;
@@ -104,7 +118,8 @@ export type ExerciseTemplateConfig =
         range: { minMidi: number; maxMidi: number };
         requireName: boolean;
         requireInversion: boolean;
-        answerStyle?: "keyboard" | "ear-type";
+        answerStyle?: "keyboard" | "ear-type" | "ear-progression";
+        progressions?: string[][];
       };
       presentation: TemplatePresentation;
       mastery: MasteryRule;
@@ -119,6 +134,8 @@ export type PlaybackEvent = {
 export type StaffRenderNote = {
   midi: number;
   label?: string;
+  /** Written duration, when the rhythm is part of the exercise. */
+  beats?: number;
   revealed?: boolean;
   result?: "correct" | "incorrect";
 };
@@ -146,6 +163,7 @@ export type ExercisePrompt =
       options: Array<"ascending" | "descending">;
     }
   | { kind: "rhythm_pulse"; text: string; beats: number; options: number[]; silencePosition: number }
+  | { kind: "melody_match"; text: string }
   | { kind: "rhythm_count"; text: string; symbols: string[]; options: number[] }
   | {
       kind: "scale_construction";

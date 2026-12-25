@@ -2,6 +2,23 @@
 
 Actualizado: 25 de diciembre de 2026 (UTC).
 
+## Nueve temas nuevos de solfeo — 25 de diciembre
+
+- La ruta pasa de diez a diecinueve temas en las cuatro etapas. Los textos y
+  ejercicios están en `src/admin/solfege-expansion.ts` de la API.
+- En la rama `claude/project-thread-qpbeqg` de ambos; falta permiso para publicar.
+- Después de publicar, los temas se cargan con «Añadir nueve temas de solfeo» en
+  `/admin`. Es una escritura en producción: sólo con permiso del usuario. No
+  cambia los textos anteriores, sólo el orden y la lección siguiente. Se puede
+  repetir sin duplicar.
+- Nuevo tipo `melody_match`, corcheas en `rhythm_count` y progresiones de oído en
+  `chord_identification`.
+- El pentagrama ahora dibuja las plicas en claro y cabe completo en móvil; Fa
+  mayor se escribe con Si bemol.
+- Validado con build, unitarias y e2e de la API, `npm run build`, `npm test` y
+  Chromium con la ruta sembrada en memoria, también a 390 px.
+- Pendiente: revisión musical de los textos y prueba con estudiantes.
+
 ## Acordes y escalas de oído — 25 de diciembre
 
 - Escuchar y elegir el tipo, desde Ejercicios. Cambia API y frontend, sin
@@ -9,8 +26,8 @@ Actualizado: 25 de diciembre de 2026 (UTC).
 - Publicado en `development` y `main` de ambos (API `ad88876`), con permiso del usuario.
 - Validado con build, unitarias y e2e de la API, `npm run build`, `npm test` y
   Chromium contra el motor real con datos en memoria, también a 390 px.
-- Pendiente: revisión musical de las explicaciones por tipo, y crear en la ruta
-  el tema «Mayor o menor de oído», que usará este modo.
+- Pendiente: revisión musical de las explicaciones por tipo, y prueba con
+  estudiantes.
 
 ## Toca el ritmo — 25 de diciembre
 

@@ -28,17 +28,17 @@ const MAIN_ROUTE_STAGES: Array<RouteStage & { topicCodes: string[] }> = [
   {
     title: "Leer",
     description: "Lleva esas notas y duraciones al pentagrama.",
-    topicCodes: ["first-treble-reading", "first-rhythm-reading", "first-solfege-review"],
+    topicCodes: ["first-treble-reading", "first-rhythm-reading", "eighths-and-meter", "short-reading-with-rhythm", "first-solfege-review"],
   },
   {
     title: "Intervalos y escalas",
-    description: "Reconoce distancias entre sonidos y arma tu primera escala.",
-    topicCodes: ["first-listening-intervals", "read-and-listen-intervals", "first-major-scale"],
+    description: "Reconoce distancias entre sonidos y descubre cómo se forma una escala.",
+    topicCodes: ["first-listening-intervals", "read-and-listen-intervals", "tones-and-semitones", "first-major-scale", "thirds-and-fourths", "g-and-f-major", "second-solfege-review"],
   },
   {
     title: "Acordes",
-    description: "Junta tres notas y escucha cómo suenan a la vez.",
-    topicCodes: ["first-major-chord"],
+    description: "Junta tres notas, reconoce cómo suenan y sigue una progresión sencilla.",
+    topicCodes: ["first-major-chord", "major-or-minor-by-ear", "three-chords-of-a-key", "final-piece"],
   },
 ];
 

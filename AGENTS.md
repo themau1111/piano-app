@@ -131,8 +131,9 @@ dominio (`minAttempts`, precisión y racha).
 | `melodic_direction` | Distinguir por oído si dos sonidos ascienden o descienden |
 | `rhythm_pulse` | Identificar un silencio dentro de un patrón visual de cuatro pulsos |
 | `rhythm_count` | Sumar duraciones escritas de figuras y silencios básicos |
+| `melody_match` | Seguir una melodía escrita y decir si suena igual, cambia una nota o cambia el ritmo |
 | `scale_construction` | Construir escalas en el teclado, o reconocer su tipo de oído |
-| `chord_identification` | Reconocer / construir acordes e inversiones, o reconocer su tipo de oído |
+| `chord_identification` | Reconocer / construir acordes e inversiones, o reconocer de oído su tipo o una progresión |
 
 Dependencias musicales existentes: Tone.js (audio), VexFlow (notación),
 react-piano y Tonal. Se usa una fuente Bravura local para música.

@@ -8,7 +8,7 @@ import { exerciseTitles } from "@/lib/exercises/display";
 import { earTypeTitles } from "@/lib/exercises/sound-types";
 
 const descriptions: Record<ExerciseKind, string> = {
-  keyboard_note: "Ubica las notas que escuchas y lees.", staff_note: "Relaciona el pentagrama con el teclado.", ear_interval: "Reconoce distancias musicales al escuchar.", melodic_direction: "Distingue si una melodía sube o baja.", rhythm_pulse: "Reconoce el pulso escrito.", rhythm_count: "Suma duraciones y silencios.", scale_construction: "Forma escalas en el teclado y pentagrama.", chord_identification: "Construye e identifica acordes.",
+  keyboard_note: "Ubica las notas que escuchas y lees.", staff_note: "Relaciona el pentagrama con el teclado.", ear_interval: "Reconoce distancias musicales al escuchar.", melodic_direction: "Distingue si una melodía sube o baja.", rhythm_pulse: "Reconoce el pulso escrito.", rhythm_count: "Suma duraciones y silencios.", melody_match: "Sigue una melodía escrita y decide si suena igual.", scale_construction: "Forma escalas en el teclado y pentagrama.", chord_identification: "Construye e identifica acordes.",
 };
 
 const earDescriptions: Partial<Record<ExerciseKind, string>> = {

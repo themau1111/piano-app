@@ -2,8 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import * as Tone from "tone";
-import { Accidental, Formatter, Renderer, Stave, StaveNote, Voice } from "vexflow";
+import { Accidental, BarNote, Beam, Formatter, Renderer, Stave, StaveNote, Voice } from "vexflow";
 import type { StaffRenderNote } from "@/lib/exercises/contracts";
+
+const vexDurations: Record<number, string> = { 0.5: "8", 1: "q", 2: "h", 4: "w" };
 
 function noteToVexKey({ midi, label }: StaffRenderNote) {
   // The label carries the written name (Eb4); without it, use the sounding one.
@@ -25,7 +27,7 @@ export function StaffPrompt({ notes, clef = "treble", variant = "default", onPla
 
     host.innerHTML = "";
     if (!notes.length) return;
-    const width = Math.max(host.clientWidth || 420, 320);
+    const width = Math.max(host.clientWidth || 420, 240);
     const height = 160;
 
     const renderer = new Renderer(host, Renderer.Backends.SVG);
@@ -40,10 +42,15 @@ export function StaffPrompt({ notes, clef = "treble", variant = "default", onPla
     stave.addClef(clef);
     stave.draw();
 
+    // With written durations the notes are a melody: beams and bar lines matter.
+    const written = notes.some((note) => note.beats !== undefined);
     const keys = notes.map(noteToVexKey);
+    // Without a style of its own, the stem is drawn in black on the dark staff.
+    const plain = { fillStyle: "#f8fafc", strokeStyle: "#f8fafc" };
     const staveNotes = separateNotes
       ? keys.map((item, index) => {
-          const note = new StaveNote({ clef, keys: [item.key], duration: "q" });
+          const note = new StaveNote({ clef, keys: [item.key], duration: vexDurations[notes[index]?.beats ?? 1] ?? "q", autoStem: written });
+          note.setStyle(plain);
           const result = notes[index]?.result;
           if (result === "incorrect" || (!result && index > 0 && variant === "incorrect")) note.setStyle({ fillStyle: "#fb7185", strokeStyle: "#fb7185" });
           if (result === "correct" || (!result && index > 0 && variant === "selected")) note.setStyle({ fillStyle: "#4ade80", strokeStyle: "#4ade80" });
@@ -52,17 +59,33 @@ export function StaffPrompt({ notes, clef = "treble", variant = "default", onPla
         })
       : [(() => {
           const note = new StaveNote({ clef, keys: keys.map((item) => item.key), duration: "q" });
+          note.setStyle(plain);
           if (variant === "incorrect") note.setStyle({ fillStyle: "#fb7185", strokeStyle: "#fb7185" });
           if (variant === "selected") note.setStyle({ fillStyle: "#4ade80", strokeStyle: "#4ade80" });
           keys.forEach((item, index) => { if (item.accidental) note.addModifier(new Accidental(item.accidental), index); });
           return note;
         })()];
 
+    const beams: Beam[] = [];
+    const tickables: Array<StaveNote | BarNote> = [];
+    let beat = 0;
+    staveNotes.forEach((note, index) => {
+      if (written && beat > 0 && beat % 4 === 0) tickables.push(new BarNote());
+      tickables.push(note);
+      const beats = notes[index]?.beats ?? 1;
+      if (written && beats === 0.5 && beat % 1 === 0 && notes[index + 1]?.beats === 0.5) {
+        beams.push(new Beam([note, staveNotes[index + 1]], true));
+      }
+      beat += beats;
+    });
+
     const voice = new Voice({ numBeats: staveNotes.length, beatValue: 4 });
-    voice.addTickables(staveNotes);
+    if (written) voice.setStrict(false);
+    voice.addTickables(tickables);
 
     new Formatter().joinVoices([voice]).format([voice], width - 110);
     voice.draw(context, stave);
+    beams.forEach((beam) => beam.setContext(context).draw());
 
     if (onPlay) {
       const renderedNotes = Array.from(host.querySelectorAll<SVGGElement>(separateNotes ? ".vf-stavenote" : ".vf-notehead"));
