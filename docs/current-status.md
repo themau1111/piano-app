@@ -2,6 +2,16 @@
 
 Actualizado: 24 de diciembre de 2026 (UTC).
 
+## Ruta de voz, piloto — 25 de diciembre
+
+- Seis lecciones en `/voice`, enlazadas en el menú y en Ejercicios. Sólo
+  frontend. Detalle en [`voice-path.md`](voice-path.md).
+- En la rama `claude/project-thread-qpbeqg`; falta permiso para publicar.
+- Validado con `npm test`, `npm run build` y Chromium con micrófono simulado, una
+  ronda por lección, en escritorio y a 390 px.
+- Pendiente: voces reales, iPhone y Android, y revisión musical de los textos y
+  las tolerancias.
+
 ## Etapas, estado y «Practica hoy» — 24 de diciembre
 
 - Publicado en `development` y `main` de ambos repositorios (API `a5868cb`), con

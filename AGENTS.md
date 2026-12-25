@@ -73,6 +73,10 @@ progreso / cola de práctica`
   cualquier octava. Analiza una sola voz en el dispositivo, sin grabar ni enviar
   audio. No guarda progreso ni evalúa ejercicios. Decisiones y límites en
   [`docs/voice-tuner.md`](docs/voice-tuner.md).
+- Ruta de voz (piloto): `/voice`, con seis lecciones que escuchan al estudiante
+  con el motor del afinador. Contenido y avance viven en el cliente
+  (`src/lib/voice/`); no usa la API ni cuenta para el progreso de la cuenta.
+  Decisiones y límites en [`docs/voice-path.md`](docs/voice-path.md).
 - Contenido: secciones y temas navegables bajo `src/app/sections/`.
   **Continuar ruta** abre `solfege-foundations`. El menú oculta `intermediate` y
   `advanced` mientras repitan los temas de `basic`; siguen accesibles por URL
@@ -136,9 +140,9 @@ react-piano y Tonal. Se usa una fuente Bravura local para música.
   implementan y validan de forma coordinada en el repositorio hermano, con
   migraciones y compatibilidad de runs existentes cuando corresponda.
 - El teclado visual funciona; hay un metrónomo audible local y una guía de
-  conteo opcional en ritmo. La entrada MIDI, la evaluación de tempo y la
-  evaluación de ejercicios por micrófono no están implementadas. El afinador de
-  voz es una herramienta de consulta y falta probarlo con voces reales.
+  conteo opcional en ritmo. La entrada MIDI y la evaluación de tempo no
+  están implementadas. Sólo la ruta de voz evalúa por micrófono; ni ella ni el
+  afinador se han probado con voces reales.
 - El chat actual usa Gemini mediante `/api/chat/stream`; no es todavía un tutor
   conectado al progreso ni una fuente curricular.
 - Lecciones, bloques y progreso de lección ya tienen persistencia, contrato

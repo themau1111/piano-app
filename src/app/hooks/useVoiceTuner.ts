@@ -10,6 +10,8 @@ const WARM_UP_MS = 400;
 const CALIBRATION_MS = 1200;
 export const TRACE_MS = 6000;
 const REFERENCE_SECONDS = 1.6;
+/** Each note when the reference is a sequence. */
+const REFERENCE_STEP_SECONDS = 0.8;
 /** Room echo after the reference note stops. */
 const REFERENCE_TAIL_MS = 300;
 
@@ -41,8 +43,9 @@ function describeError(error: unknown) {
 /**
  * Listens to one voice. Audio is analysed in memory and never stored or sent.
  * `targetMidi` is the note being practised, or null in free mode.
+ * `onFrame` receives every analysed frame, except while the reference plays.
  */
-export function useVoiceTuner(targetMidi: number | null) {
+export function useVoiceTuner(targetMidi: number | null, onFrame?: (time: number, reading: VoiceReading | null) => void) {
   const [status, setStatus] = useState<TunerStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [heardNoteInSilence, setHeardNoteInSilence] = useState(false);
@@ -53,10 +56,15 @@ export function useVoiceTuner(targetMidi: number | null) {
   const attempt = useRef(0);
   const recalibrate = useRef<() => void>(() => {});
   const target = useRef(targetMidi);
+  const frameListener = useRef(onFrame);
   const hold = useRef(new HoldCounter());
   const mutedUntil = useRef(0);
   const referenceContext = useRef<AudioContext | null>(null);
   const stopReference = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    frameListener.current = onFrame;
+  }, [onFrame]);
 
   useEffect(() => {
     target.current = targetMidi;
@@ -177,6 +185,7 @@ export function useVoiceTuner(targetMidi: number | null) {
 
         const frame = detector.analyze(samples, tracker.lastFrequency);
         const reading = tracker.push(now, frame.frequency);
+        frameListener.current?.(now, reading);
         trace = trace.filter((point) => now - point.time <= TRACE_MS);
         if (reading) trace.push({ time: now, pitch: reading.pitch });
         if (reading || !frame.aboveNoise) unclearSince = null;
@@ -206,29 +215,39 @@ export function useVoiceTuner(targetMidi: number | null) {
     }
   }, [stop]);
 
-  const playReference = useCallback((midi: number) => {
+  /** Plays one note, or several in a row. Returns how long the microphone is ignored, in ms. */
+  const playReference = useCallback((notes: number | number[]) => {
     stopReference.current();
     const context = (referenceContext.current ??= new AudioContext());
     void context.resume();
+    const midis = Array.isArray(notes) ? notes : [notes];
+    const seconds = midis.length > 1 ? REFERENCE_STEP_SECONDS : REFERENCE_SECONDS;
+    const mutedMs = midis.length * seconds * 1000 + REFERENCE_TAIL_MS;
     // The microphone would hear the reference and mark it as the student's.
-    mutedUntil.current = performance.now() + REFERENCE_SECONDS * 1000 + REFERENCE_TAIL_MS;
+    mutedUntil.current = performance.now() + mutedMs;
     setSnapshot((current) => ({ ...current, reading: null, heldMs: 0, unclearMs: 0 }));
 
-    const begin = context.currentTime + 0.03;
-    const end = begin + REFERENCE_SECONDS;
-    const gain = new GainNode(context, { gain: 0 });
-    gain.gain.setValueAtTime(0, begin);
-    gain.gain.linearRampToValueAtTime(0.3, begin + 0.03);
-    gain.gain.setValueAtTime(0.3, end - 0.25);
-    gain.gain.linearRampToValueAtTime(0, end);
-    gain.connect(context.destination);
+    const output = new GainNode(context);
+    output.connect(context.destination);
     // A few harmonics keep low notes audible on phone speakers.
     const wave = context.createPeriodicWave(new Float32Array(5), new Float32Array([0, 1, 0.45, 0.25, 0.12]));
-    const oscillator = new OscillatorNode(context, { type: "custom", periodicWave: wave, frequency: midiToFrequency(midi) });
-    oscillator.connect(gain);
-    oscillator.start(begin);
-    oscillator.stop(end);
-    stopReference.current = () => gain.disconnect();
+    const first = context.currentTime + 0.03;
+    midis.forEach((midi, i) => {
+      const begin = first + i * seconds;
+      const end = begin + seconds;
+      const gain = new GainNode(context, { gain: 0 });
+      gain.gain.setValueAtTime(0, begin);
+      gain.gain.linearRampToValueAtTime(0.3, begin + 0.03);
+      gain.gain.setValueAtTime(0.3, end - Math.min(0.25, seconds / 4));
+      gain.gain.linearRampToValueAtTime(0, end);
+      gain.connect(output);
+      const oscillator = new OscillatorNode(context, { type: "custom", periodicWave: wave, frequency: midiToFrequency(midi) });
+      oscillator.connect(gain);
+      oscillator.start(begin);
+      oscillator.stop(end);
+    });
+    stopReference.current = () => output.disconnect();
+    return mutedMs;
   }, []);
 
   useEffect(() => {

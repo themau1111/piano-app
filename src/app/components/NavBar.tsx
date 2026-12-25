@@ -101,6 +101,7 @@ export default function Navbar() {
               {openDesktopSection === "__practice" && <div className="absolute left-0 mt-2 min-w-[240px] rounded-xl border border-white/10 bg-[#0b1325] p-2 shadow-lg"><Link href="/practice" className="block rounded-lg px-3 py-2 text-sm text-cyan-100 hover:bg-white/5">Ver todos los ejercicios</Link>{(practicePresets ?? []).map((preset) => <Link key={preset.exerciseId} href={`/practice/${preset.exerciseId}`} className="block rounded-lg px-3 py-2 text-sm text-white/75 hover:bg-white/5">{preset.title}</Link>)}</div>}
             </div>
             <Link href="/today" aria-current={pathname === "/today" ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname === "/today" && "bg-white/10 text-white")}>Practica hoy</Link>
+            <Link href="/voice" aria-current={pathname === "/voice" ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname.startsWith("/voice") && "bg-white/10 text-white")}>Voz</Link>
             <Link href="/tuner" aria-current={pathname === "/tuner" ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname === "/tuner" && "bg-white/10 text-white")}>Afinador</Link>
             {(sections ?? []).map((s: any) => {
               const topics = topicsMap?.[s.code] ?? [];
@@ -213,6 +214,14 @@ export default function Navbar() {
                 <Link href="/practice" onClick={() => setNavUi((prev) => ({ ...prev, mobileOpen: false, mobileOpenSection: null }))} className={cn("block px-3 py-2 text-sm text-white/80 hover:bg-white/5", pathname.startsWith("/practice") && "bg-white/10 text-white")}>Ejercicios</Link>
                 <div className="border-t border-white/10 py-1">{(practicePresets ?? []).map((preset) => <Link key={preset.exerciseId} href={`/practice/${preset.exerciseId}`} onClick={() => setNavUi((prev) => ({ ...prev, mobileOpen: false, mobileOpenSection: null }))} className="block px-5 py-2 text-sm text-white/65 hover:bg-white/5">{preset.title}</Link>)}</div>
               </div>
+              <Link
+                href="/voice"
+                onClick={() => setNavUi((prev) => ({ ...prev, mobileOpen: false, mobileOpenSection: null }))}
+                aria-current={pathname === "/voice" ? "page" : undefined}
+                className={cn("mb-2 block rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname.startsWith("/voice") && "bg-white/10 text-white")}
+              >
+                Voz
+              </Link>
               <Link
                 href="/tuner"
                 onClick={() => setNavUi((prev) => ({ ...prev, mobileOpen: false, mobileOpenSection: null }))}

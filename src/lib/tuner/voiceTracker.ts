@@ -91,6 +91,11 @@ const HOLD_GRACE_MS = 250;
 export class HoldCounter {
   private startedAt: number | null = null;
   private lastInTuneAt = 0;
+  private tolerance: number;
+
+  constructor(tolerance = IN_TUNE_CENTS) {
+    this.tolerance = tolerance;
+  }
 
   reset() {
     this.startedAt = null;
@@ -99,7 +104,7 @@ export class HoldCounter {
   /** `cents` is null while no voice is heard. Returns the held milliseconds. */
   push(time: number, cents: number | null) {
     if (time - this.lastInTuneAt > HOLD_GRACE_MS) this.startedAt = null;
-    if (cents !== null && Math.abs(cents) <= IN_TUNE_CENTS) {
+    if (cents !== null && Math.abs(cents) <= this.tolerance) {
       this.startedAt ??= time;
       this.lastInTuneAt = time;
     }

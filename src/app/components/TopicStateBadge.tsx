@@ -7,11 +7,15 @@ const styles: Record<TopicState, string> = {
   mastered: "border-emerald-300/40 bg-emerald-300/10 text-emerald-100",
 };
 
-export function TopicStateBadge({ state }: { state: TopicState }) {
+export function StateBadge({ state, label }: { state: TopicState; label: string }) {
   return (
     <span className={cn("inline-flex rounded-full border px-2.5 py-1 text-xs font-medium", styles[state])}>
       {state === "mastered" && <span aria-hidden className="mr-1">✓</span>}
-      {topicStateLabels[state]}
+      {label}
     </span>
   );
+}
+
+export function TopicStateBadge({ state }: { state: TopicState }) {
+  return <StateBadge state={state} label={topicStateLabels[state]} />;
 }
