@@ -6,7 +6,7 @@ Actualizado: 25 de diciembre de 2026 (UTC).
 
 - `/dictation`: cuatro niveles de ritmo y dos de melodía, sólo en el frontend.
   Detalle en [`dictation.md`](dictation.md).
-- En la rama `claude/project-thread-qpbeqg`; falta permiso para publicar.
+- Publicado en `main` el 25 de diciembre, con permiso.
 - Validado con `npm run build`, `npm test` y Chromium, comparando lo escrito con las
   notas que se programan en el audio, también a 390 px. Nadie lo ha oído todavía.
 - Pendiente: probarlo con estudiantes y revisión de un docente.
