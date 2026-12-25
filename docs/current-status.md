@@ -6,7 +6,7 @@ Actualizado: 24 de diciembre de 2026 (UTC).
 
 - Página `/rhythm` con cinco niveles. Sólo frontend; detalle en
   [`rhythm-tapping.md`](rhythm-tapping.md).
-- En la rama `claude/project-thread-qpbeqg`; falta permiso para publicar.
+- Publicado en `development` y `main` con permiso del usuario.
 - Validado con `npm test`, `npm run build` y Chromium con toques simulados, por
   teclado y a 390 px.
 - Pendiente: teléfonos y audífonos inalámbricos reales, y revisión musical.
