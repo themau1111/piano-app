@@ -2,6 +2,15 @@
 
 Actualizado: 25 de diciembre de 2026 (UTC).
 
+## Ruta de piano (piloto) — 25 de diciembre
+
+- `/piano`: seis lecciones, sólo en el frontend, sin API ni base de datos. Detalle
+  en [`piano-path.md`](piano-path.md).
+- En la rama `claude/project-thread-qpbeqg`; falta permiso para publicar.
+- Validado con `npm run build`, `npm test` y Chromium: ratón, teclado, táctil con
+  varios dedos, MIDI simulado y 390 px. El sonido no se pudo oír en la prueba.
+- Pendiente: piano MIDI real, teléfonos reales y revisión de un docente.
+
 ## Nueve temas nuevos de solfeo — 25 de diciembre
 
 - La ruta pasa de diez a diecinueve temas en las cuatro etapas. Los textos y
@@ -9,8 +18,8 @@ Actualizado: 25 de diciembre de 2026 (UTC).
 - Publicado en `main` de ambos y cargado en la base real el 25 de diciembre, con
   permiso. Se cargó por SQL con el mismo contenido del seed, no con el botón de
   `/admin`. No cambió los textos anteriores, sólo el orden y la lección siguiente.
-- Sin comprobar: que Render sirva la API nueva (los temas con `melody_match`,
-  corcheas o acordes de oído la necesitan) y la revisión musical de los textos.
+- Comprobado en el sitio: la ruta muestra los diecinueve temas y un ejercicio
+  `melody_match` se inició y resolvió con la API publicada.
 - Nuevo tipo `melody_match`, corcheas en `rhythm_count` y progresiones de oído en
   `chord_identification`.
 - El pentagrama ahora dibuja las plicas en claro y cabe completo en móvil; Fa

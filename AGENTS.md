@@ -81,6 +81,10 @@ progreso / cola de práctica`
   con el motor del afinador. Contenido y avance viven en el cliente
   (`src/lib/voice/`); no usa la API ni cuenta para el progreso de la cuenta.
   Decisiones y límites en [`docs/voice-path.md`](docs/voice-path.md).
+- Ruta de piano (piloto): `/piano`, con seis lecciones que se tocan en pantalla, con
+  el teclado de la computadora o con un piano MIDI. Evalúa qué notas se tocan y en
+  qué orden, no el ritmo. Contenido y avance viven en el cliente (`src/lib/piano/`).
+  Decisiones y límites en [`docs/piano-path.md`](docs/piano-path.md).
 - Contenido: secciones y temas navegables bajo `src/app/sections/`.
   **Continuar ruta** abre `solfege-foundations`. El menú oculta `intermediate` y
   `advanced` mientras repitan los temas de `basic`; siguen accesibles por URL
@@ -145,8 +149,8 @@ react-piano y Tonal. Se usa una fuente Bravura local para música.
   implementan y validan de forma coordinada en el repositorio hermano, con
   migraciones y compatibilidad de runs existentes cuando corresponda.
 - El teclado visual funciona; hay un metrónomo audible local y una guía de
-  conteo opcional en ritmo. La entrada MIDI no está implementada y sólo
-  `/rhythm` evalúa el tiempo de los toques. Sólo la ruta de voz evalúa por micrófono; ni ella ni el
+  conteo opcional en ritmo. La entrada MIDI sólo existe en `/piano`, sin
+  probar con un instrumento real, y sólo `/rhythm` evalúa el tiempo de los toques. Sólo la ruta de voz evalúa por micrófono; ni ella ni el
   afinador se han probado con voces reales.
 - El chat actual usa Gemini mediante `/api/chat/stream`; no es todavía un tutor
   conectado al progreso ni una fuente curricular.

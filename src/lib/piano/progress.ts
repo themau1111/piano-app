@@ -1,0 +1,30 @@
+import type { PianoLesson } from "./lessons";
+
+/** Per lesson: whether it was tried and which rounds were played without help. */
+export type PianoProgress = Record<string, { tried: boolean; rounds: number[] }>;
+
+const storageKey = "musicaula:piano-path";
+
+export function readPianoProgress(): PianoProgress {
+  if (typeof window === "undefined") return {};
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey) ?? "null") as PianoProgress | null;
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+export function savePianoRound(id: string, round: number, achieved: boolean) {
+  const progress = readPianoProgress();
+  const rounds = progress[id]?.rounds ?? [];
+  const next = { ...progress, [id]: { tried: true, rounds: achieved && !rounds.includes(round) ? [...rounds, round] : rounds } };
+  localStorage.setItem(storageKey, JSON.stringify(next));
+  return next;
+}
+
+export function pianoLessonState(progress: PianoProgress, lesson: PianoLesson) {
+  const saved = progress[lesson.id];
+  if (!saved?.tried) return "not_started" as const;
+  return lesson.rounds.every((_, round) => saved.rounds?.includes(round)) ? ("completed" as const) : ("in_progress" as const);
+}

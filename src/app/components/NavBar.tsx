@@ -102,6 +102,7 @@ export default function Navbar() {
             </div>
             <Link href="/today" aria-current={pathname === "/today" ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname === "/today" && "bg-white/10 text-white")}>Practica hoy</Link>
             <Link href="/voice" aria-current={pathname === "/voice" ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname.startsWith("/voice") && "bg-white/10 text-white")}>Voz</Link>
+            <Link href="/piano" aria-current={pathname === "/piano" ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname.startsWith("/piano") && "bg-white/10 text-white")}>Piano</Link>
             <Link href="/tuner" aria-current={pathname === "/tuner" ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname === "/tuner" && "bg-white/10 text-white")}>Afinador</Link>
             {(sections ?? []).map((s: any) => {
               const topics = topicsMap?.[s.code] ?? [];
@@ -221,6 +222,14 @@ export default function Navbar() {
                 className={cn("mb-2 block rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname.startsWith("/voice") && "bg-white/10 text-white")}
               >
                 Voz
+              </Link>
+              <Link
+                href="/piano"
+                onClick={() => setNavUi((prev) => ({ ...prev, mobileOpen: false, mobileOpenSection: null }))}
+                aria-current={pathname === "/piano" ? "page" : undefined}
+                className={cn("mb-2 block rounded-lg px-3 py-2 text-sm text-white/80 hover:bg-white/5 hover:text-white", pathname.startsWith("/piano") && "bg-white/10 text-white")}
+              >
+                Piano
               </Link>
               <Link
                 href="/tuner"
