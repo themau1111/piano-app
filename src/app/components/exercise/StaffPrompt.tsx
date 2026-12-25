@@ -5,9 +5,9 @@ import * as Tone from "tone";
 import { Accidental, Formatter, Renderer, Stave, StaveNote, Voice } from "vexflow";
 import type { StaffRenderNote } from "@/lib/exercises/contracts";
 
-function midiToVexKey(midi: number) {
-  const note = Tone.Frequency(midi, "midi").toNote();
-  const match = note.match(/^([A-G])([#b]?)(-?\d)$/);
+function noteToVexKey({ midi, label }: StaffRenderNote) {
+  // The label carries the written name (Eb4); without it, use the sounding one.
+  const match = (label ?? Tone.Frequency(midi, "midi").toNote()).match(/^([A-G])(#{0,2}|b{1,2})(-?\d)$/);
   if (!match) return { key: "c/4", accidental: null as string | null };
   const [, letter, accidental, octave] = match;
   return {
@@ -40,7 +40,7 @@ export function StaffPrompt({ notes, clef = "treble", variant = "default", onPla
     stave.addClef(clef);
     stave.draw();
 
-    const keys = notes.map((item) => midiToVexKey(item.midi));
+    const keys = notes.map(noteToVexKey);
     const staveNotes = separateNotes
       ? keys.map((item, index) => {
           const note = new StaveNote({ clef, keys: [item.key], duration: "q" });

@@ -1,6 +1,16 @@
 # Estado actual y relevo de implementación
 
-Actualizado: 24 de diciembre de 2026 (UTC).
+Actualizado: 25 de diciembre de 2026 (UTC).
+
+## Acordes y escalas de oído — 25 de diciembre
+
+- Escuchar y elegir el tipo, desde Ejercicios. Cambia API y frontend, sin
+  migraciones ni contenido nuevo en la base. Publicar primero la API.
+- En la rama `claude/project-thread-qpbeqg` de ambos; falta permiso para publicar.
+- Validado con build, unitarias y e2e de la API, `npm run build`, `npm test` y
+  Chromium contra el motor real con datos en memoria, también a 390 px.
+- Pendiente: revisión musical de las explicaciones por tipo, y crear en la ruta
+  el tema «Mayor o menor de oído», que usará este modo.
 
 ## Toca el ritmo — 25 de diciembre
 

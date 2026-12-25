@@ -19,6 +19,11 @@ desbloquean rutas.
   corrida de esa sesión; `POST /exercise-runs/:runId/timeout` registra el
   vencimiento de una pregunta cronometrada como incorrecta.
 
+«Acordes de oído» y «Escalas de oído» no son definiciones nuevas: son las de
+Acordes y Escalas con `answerStyle: "ear-type"`, y se abren con
+`/practice/:id?modo=oido`. Se empieza con mayor y menor; el pentagrama aparece
+sólo al resolver.
+
 Las filas históricas de `exercise_runs` siguen siendo válidas. Las nuevas
 columnas de sesión, modo, locale y snapshot de configuración son aditivas.
 Los retos guiados nuevos permiten reintentar; las sesiones libres limitadas por

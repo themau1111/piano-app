@@ -88,7 +88,7 @@ export type ExerciseTemplateConfig =
         roots: string[];
         mode: "major" | "ionian";
         octave: number;
-        answerStyle: "keyboard" | "pitch-classes";
+        answerStyle: "keyboard" | "pitch-classes" | "ear-type";
       };
       presentation: TemplatePresentation;
       mastery: MasteryRule;
@@ -104,6 +104,7 @@ export type ExerciseTemplateConfig =
         range: { minMidi: number; maxMidi: number };
         requireName: boolean;
         requireInversion: boolean;
+        answerStyle?: "keyboard" | "ear-type";
       };
       presentation: TemplatePresentation;
       mastery: MasteryRule;
@@ -179,6 +180,7 @@ export type ExerciseInputSpec =
       mode: "choice-options";
       options: Array<"ascending" | "descending">;
     }
+  | { mode: "type-options"; options: string[] }
   | { mode: "rhythm-options"; options: number[] }
   | { mode: "rhythm-count-options"; options: number[] }
   | {
@@ -268,6 +270,7 @@ export type ExerciseAttemptAnswer = {
   pulsePosition?: number;
   beatCount?: number;
   chordName?: string;
+  soundType?: string;
   inversion?: number | null;
 };
 

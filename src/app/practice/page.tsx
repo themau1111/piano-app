@@ -5,15 +5,26 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchPracticePresets } from "@/lib/api/api";
 import type { ExerciseKind, PracticePreset } from "@/lib/exercises/contracts";
 import { exerciseTitles } from "@/lib/exercises/display";
+import { earTypeTitles } from "@/lib/exercises/sound-types";
 
 const descriptions: Record<ExerciseKind, string> = {
   keyboard_note: "Ubica las notas que escuchas y lees.", staff_note: "Relaciona el pentagrama con el teclado.", ear_interval: "Reconoce distancias musicales al escuchar.", melodic_direction: "Distingue si una melodía sube o baja.", rhythm_pulse: "Reconoce el pulso escrito.", rhythm_count: "Suma duraciones y silencios.", scale_construction: "Forma escalas en el teclado y pentagrama.", chord_identification: "Construye e identifica acordes.",
+};
+
+const earDescriptions: Partial<Record<ExerciseKind, string>> = {
+  chord_identification: "Escucha un acorde y elige si es mayor, menor u otro tipo.",
+  scale_construction: "Escucha una escala y elige si es mayor, menor u otro tipo.",
 };
 
 export default function PracticePage() {
   const { data, isLoading } = useQuery({ queryKey: ["practicePresets"], queryFn: fetchPracticePresets });
   const byKind = new Map<ExerciseKind, PracticePreset>();
   (data ?? []).forEach((preset) => { if (!byKind.has(preset.kind)) byKind.set(preset.kind, preset); });
+
+  const cards = Array.from(byKind.entries()).flatMap(([kind, preset]) => [
+    { key: kind as string, href: `/practice/${preset.exerciseId}`, title: exerciseTitles[kind], description: descriptions[kind] },
+    ...(earTypeTitles[kind] ? [{ key: `${kind}-ear`, href: `/practice/${preset.exerciseId}?modo=oido`, title: earTypeTitles[kind], description: earDescriptions[kind] }] : []),
+  ]);
 
   return <main className="mx-auto min-h-[calc(100vh-3.5rem)] max-w-6xl px-4 py-10 text-white">
     <section className="rounded-[28px] border border-cyan-200/20 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,.18),transparent_42%),rgba(255,255,255,.04)] p-6 sm:p-8">
@@ -34,10 +45,10 @@ export default function PracticePage() {
       <span className="text-sm font-medium text-cyan-200">Abrir afinador →</span>
     </Link>
     {isLoading ? <p className="mt-6 text-white/70">Cargando prácticas…</p> : <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {Array.from(byKind.entries()).map(([kind, preset]) => <Link key={kind} href={`/practice/${preset.exerciseId}`} className="rounded-[24px] border border-white/10 bg-white/5 p-5 transition hover:-translate-y-0.5 hover:bg-white/10">
+      {cards.map((card) => <Link key={card.key} href={card.href} className="rounded-[24px] border border-white/10 bg-white/5 p-5 transition hover:-translate-y-0.5 hover:bg-white/10">
         <p className="text-xs uppercase tracking-[.18em] text-cyan-200/70">Ejercicio configurable</p>
-        <h2 className="mt-2 text-xl font-medium">{exerciseTitles[kind]}</h2>
-        <p className="mt-2 text-sm leading-6 text-white/65">{descriptions[kind]}</p>
+        <h2 className="mt-2 text-xl font-medium">{card.title}</h2>
+        <p className="mt-2 text-sm leading-6 text-white/65">{card.description}</p>
         <span className="mt-4 inline-flex text-sm font-medium text-cyan-200">Configurar práctica →</span>
       </Link>)}
     </section>}

@@ -27,6 +27,7 @@ import { useAuth } from "@/lib/auth-store";
 import { useKeyboardPreferences } from "@/app/hooks/useKeyboardPreferences";
 import { KeyboardControls } from "@/app/components/keyboard/KeyboardControls";
 import { displayExerciseTitle } from "@/lib/exercises/display";
+import { earTypeTitles, isEarTypeConfig, scaleTypeNames, soundTypeName } from "@/lib/exercises/sound-types";
 import { useNotationLocale } from "@/app/hooks/useNotationLocale";
 import { formatChord, formatNote, formatPromptText, type NotationLocale } from "@/lib/notation";
 
@@ -50,6 +51,10 @@ function practiceConfigurationSummary(kind: ExerciseDetail["kind"], config: Reco
   const list = (key: string) => Array.isArray(constraints[key]) ? constraints[key].map(String) : [];
   const direction = constraints.direction === "ascending" ? "Ascendente" : constraints.direction === "descending" ? "Descendente" : "Ascendente y descendente";
 
+  if (isEarTypeConfig(config)) {
+    return list(kind === "scale_construction" ? "modes" : "qualities").map((type) => soundTypeName(kind, type)).join(", ");
+  }
+
   switch (kind) {
     case "ear_interval": {
       const intervals = list("intervalSet").map((value) => intervalNames[value] ?? value).join(", ");
@@ -59,8 +64,7 @@ function practiceConfigurationSummary(kind: ExerciseDetail["kind"], config: Reco
       return direction;
     case "scale_construction": {
       const roots = list("roots").map((root) => formatNote(root, locale)).join(", ");
-      const scaleNames: Record<string, string> = { major: "Mayor", minor: "Menor", harmonic_minor: "Menor armónica", melodic_minor: "Menor melódica", major_pentatonic: "Pentatónica mayor", minor_pentatonic: "Pentatónica menor", blues: "Blues", dorian: "Dórica", phrygian: "Frigia", lydian: "Lidia", mixolydian: "Mixolidia", locrian: "Locria" };
-      const modes = list("modes").map((value) => scaleNames[value] ?? value);
+      const modes = list("modes").map((value) => scaleTypeNames[value] ?? value);
       return `${modes.join(", ") || "Mayor"}${roots ? ` · ${roots}` : ""}`;
     }
     case "chord_identification": {
@@ -97,6 +101,7 @@ export function ExerciseRunner({
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [intervalChoice, setIntervalChoice] = useState("");
   const [directionChoice, setDirectionChoice] = useState<"ascending" | "descending" | "">("");
+  const [typeChoice, setTypeChoice] = useState("");
   const [pulseChoice, setPulseChoice] = useState<number | null>(null);
   const [beatCountChoice, setBeatCountChoice] = useState<number | null>(null);
   const [metronomeRunning, setMetronomeRunning] = useState(false);
@@ -199,6 +204,7 @@ export function ExerciseRunner({
           setIntervalChoice("");
           setDirectionChoice("");
           setPulseChoice(null);
+          setTypeChoice("");
           setBeatCountChoice(null);
           setShowRhythmGuide(false);
           setChordName("");
@@ -221,6 +227,7 @@ export function ExerciseRunner({
       setIntervalChoice("");
       setDirectionChoice("");
       setPulseChoice(null);
+      setTypeChoice("");
       setBeatCountChoice(null);
       setShowRhythmGuide(false);
       setChordName("");
@@ -338,6 +345,7 @@ export function ExerciseRunner({
         setIntervalChoice("");
         setDirectionChoice("");
         setPulseChoice(null);
+        setTypeChoice("");
         setBeatCountChoice(null);
         autoReplay(next);
       } catch {
@@ -415,15 +423,18 @@ export function ExerciseRunner({
   })();
   const attemptsLabel = (run?.attemptsLeft ?? 0) >= 2_147_483_647 ? "Sin límite" : String(run?.attemptsLeft ?? 0);
   const requiresChordName = run?.prompt.kind === "chord_identification" && run.prompt.requireName;
+  const isEarType = run?.input.mode === "type-options";
   const rawRevealLabel = run?.feedback?.reveal?.label;
-  const revealLabel = run?.prompt.kind === "chord_identification" && rawRevealLabel
+  const revealLabel = isEarType && run?.prompt.kind === "scale_construction" && rawRevealLabel
+    ? rawRevealLabel.replace(/^[A-G][#b]?/, (root) => formatNote(root, locale))
+    : run?.prompt.kind === "chord_identification" && rawRevealLabel
     ? formatChord(rawRevealLabel, locale, requiresChordName)
     : rawRevealLabel?.split(" - ").map((label) => formatNote(label, locale)).join(" - ");
   // The run carries the chord's notes from the start: draw them only once it is
   // resolved. Until then the staff shows what the student has selected.
   const isChord = run?.prompt.kind === "chord_identification";
-  const chordResolved = run?.status === "solved" || run?.status === "revealed" || Boolean(run?.feedback?.reveal);
-  const promptStaffNotes = isChord && !chordResolved ? undefined : run?.presentation.staffNotes;
+  const chordResolved = run?.status === "solved" || run?.status === "revealed" || (isEarType && run?.status === "exhausted") || Boolean(run?.feedback?.reveal);
+  const promptStaffNotes = (isChord || isEarType) && !chordResolved ? undefined : run?.presentation.staffNotes;
   const staffHidden = (practice?.config?.presentation as { showStaff?: boolean } | undefined)?.showStaff === false;
   const nextStep = run?.feedback?.nextStep
     ? `Paso siguiente: ${run.feedback.nextStep}`
@@ -458,7 +469,7 @@ export function ExerciseRunner({
       <header className={cn("grid gap-3", isKeyboardNote ? "sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center" : "sm:flex sm:items-start sm:justify-between")}>
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70">{practice ? "Práctica libre" : "Reto guiado"}</p>
-          <h2 className="text-2xl font-semibold">{displayExerciseTitle(run.exercise.kind, run.exercise.title)}</h2>
+          <h2 className="text-2xl font-semibold">{(isEarType && earTypeTitles[run.exercise.kind]) || displayExerciseTitle(run.exercise.kind, run.exercise.title)}</h2>
           {!isKeyboardNote && <p className="mt-2 text-sm text-white/70">{formatPromptText(run.prompt.text, locale, requiresChordName)}</p>}
           <p className="mt-1 text-xs text-white/50">
             {practice ? practiceConfigurationSummary(run.exercise.kind, practice.config, locale) : `${preferences?.practice?.minutesPerDay ?? 20} min diarios · ${mode === "guest" ? "progreso guardado en este dispositivo" : "progreso guardado en tu perfil"}`}
@@ -474,7 +485,7 @@ export function ExerciseRunner({
       <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
         <p className="mb-3 text-sm text-white/70">{run.presentation.instructions}</p>
         {promptStaffNotes?.length ? (
-          <StaffPrompt notes={directionalStaffNotes ?? promptStaffNotes} clef={run.presentation.clef ?? "treble"} separateNotes={run.prompt.kind === "ear_interval" || run.prompt.kind === "melodic_direction"} variant={run.feedback ? (run.feedback.correct || run.status === "revealed" || isChord ? "selected" : "incorrect") : "default"} onPlay={(notes) => { void playEvents(notes.map((note, index) => ({ midi: note.midi, atMs: index * 550, durationMs: 500 }))).catch(() => setAudioError(true)); }} />
+          <StaffPrompt notes={directionalStaffNotes ?? promptStaffNotes} clef={run.presentation.clef ?? "treble"} separateNotes={run.prompt.kind === "ear_interval" || run.prompt.kind === "melodic_direction" || run.prompt.kind === "scale_construction"} variant={run.feedback ? (run.feedback.correct || run.status === "revealed" || isChord || isEarType ? "selected" : "incorrect") : "default"} onPlay={(notes) => { void playEvents(notes.map((note, index) => ({ midi: note.midi, atMs: index * 550, durationMs: 500 }))).catch(() => setAudioError(true)); }} />
         ) : showSelectionOnStaff && !staffHidden && displayedStaffNotes.length ? (
           <StaffPrompt notes={displayedStaffNotes} clef="treble" separateNotes={run.prompt.kind === "scale_construction"} variant={run.prompt.kind === "scale_construction" ? "default" : !run.feedback ? "default" : run.feedback && !run.feedback.correct ? "incorrect" : "selected"} onPlay={(notes) => { void playEvents(notes.map((note) => ({ midi: note.midi, atMs: 0, durationMs: 900 }))).catch(() => setAudioError(true)); }} />
         ) : null}
@@ -574,6 +585,29 @@ export function ExerciseRunner({
               </button>
             );
           })}
+        </div>
+      )}
+
+      {run.input.mode === "type-options" && (
+        <div role="group" aria-label="Tipos para elegir" className="grid gap-2 sm:grid-cols-2">
+          {run.input.options.map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => {
+                setTypeChoice(option);
+                void submitAnswer({ soundType: option });
+              }}
+              disabled={working || !isRunActive}
+              aria-pressed={typeChoice === option}
+              className={cn(
+                "rounded-2xl border px-4 py-3 text-sm transition",
+                typeChoice === option ? "border-cyan-300 bg-cyan-300/10 text-cyan-100" : "border-white/10 bg-white/5 hover:bg-white/10"
+              )}
+            >
+              {soundTypeName(run.exercise.kind, option)}
+            </button>
+          ))}
         </div>
       )}
 
