@@ -6,7 +6,7 @@ Actualizado: 25 de diciembre de 2026 (UTC).
 
 - Escuchar y elegir el tipo, desde Ejercicios. Cambia API y frontend, sin
   migraciones ni contenido nuevo en la base. Publicar primero la API.
-- En la rama `claude/project-thread-qpbeqg` de ambos; falta permiso para publicar.
+- Publicado en `development` y `main` de ambos (API `ad88876`), con permiso del usuario.
 - Validado con build, unitarias y e2e de la API, `npm run build`, `npm test` y
   Chromium contra el motor real con datos en memoria, también a 390 px.
 - Pendiente: revisión musical de las explicaciones por tipo, y crear en la ruta
