@@ -37,12 +37,12 @@ function Figure({ symbol, x }: { symbol: RhythmSymbol; x: number }) {
   return <Note x={x} />;
 }
 
-/** Two bars with every note placed where it sounds, and the taps under them. */
-export function RhythmScore({ pattern, beat, result, tempo }: { pattern: PlacedSymbol[]; beat: number | null; result: RoundResult | null; tempo: number }) {
+/** One or two bars with every note placed where it sounds, and the taps under them. */
+export function RhythmScore({ pattern, beat, result, tempo, bars = BARS }: { pattern: PlacedSymbol[]; beat: number | null; result: RoundResult | null; tempo: number; bars?: number }) {
   const beatMs = 60_000 / tempo;
   return (
-    <div role="img" aria-label={describePattern(pattern)} className="grid gap-2 sm:grid-cols-2">
-      {Array.from({ length: BARS }, (_, bar) => {
+    <div role="img" aria-label={describePattern(pattern, bars)} className={cn("grid gap-2", bars > 1 ? "sm:grid-cols-2" : "max-w-md")}>
+      {Array.from({ length: bars }, (_, bar) => {
         const first = bar * BEATS_PER_BAR;
         const inBar = (at: number) => at >= first && at < first + BEATS_PER_BAR;
         const x = (at: number) => PAD + 10 + (at - first) * BEAT;
@@ -51,7 +51,7 @@ export function RhythmScore({ pattern, beat, result, tempo }: { pattern: PlacedS
           <svg key={bar} viewBox={`0 0 ${WIDTH} 116`} className="w-full rounded-xl bg-[#101b33] text-slate-50">
             {active !== null && <rect x={x(active) - 13} y={8} width={BEAT - 4} height={84} rx={8} className="fill-cyan-300/20" />}
             <line x1={6} x2={WIDTH - 6} y1={LINE_Y} y2={LINE_Y} className="stroke-white/35" />
-            <line x1={WIDTH - 6} x2={WIDTH - 6} y1={LINE_Y - 20} y2={LINE_Y + 20} className="stroke-white/60" strokeWidth={bar === BARS - 1 ? 4 : 1.5} />
+            <line x1={WIDTH - 6} x2={WIDTH - 6} y1={LINE_Y - 20} y2={LINE_Y + 20} className="stroke-white/60" strokeWidth={bar === bars - 1 ? 4 : 1.5} />
             {pattern.filter((item) => inBar(item.beat)).map((item) => <Figure key={item.beat} symbol={item.symbol} x={x(item.beat)} />)}
             {Array.from({ length: BEATS_PER_BAR }, (_, i) => <text key={i} x={x(first + i)} y={88} textAnchor="middle" fontSize={11} className="fill-white/60">{i + 1}</text>)}
             {result?.notes.filter((note) => inBar(note.beat)).map(({ beat: at, offsetMs }) => {

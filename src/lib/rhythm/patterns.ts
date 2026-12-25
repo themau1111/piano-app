@@ -69,19 +69,21 @@ export const rhythmLevels: RhythmLevel[] = [
   },
 ];
 
-export function randomPattern(level: RhythmLevel, random: () => number = Math.random): PlacedSymbol[] {
+type PatternRules = Pick<RhythmLevel, "symbols" | "focus">;
+
+export function randomPattern(level: PatternRules, random: () => number = Math.random, beats = PATTERN_BEATS): PlacedSymbol[] {
   // A few tries are enough; the last resort places the focus on the third beat.
   for (let attempt = 0; attempt < 30; attempt++) {
-    const pattern = fill(level, random);
+    const pattern = fill(level, random, beats);
     if (pattern.some((item) => item.symbol === level.focus)) return pattern;
   }
-  return fill(level, random, level.focus);
+  return fill(level, random, beats, level.focus);
 }
 
-function fill(level: RhythmLevel, random: () => number, forced?: RhythmSymbol) {
+function fill(level: PatternRules, random: () => number, beats: number, forced?: RhythmSymbol) {
   const pattern: PlacedSymbol[] = [];
   let beat = 0;
-  while (beat < PATTERN_BEATS) {
+  while (beat < beats) {
     const options = level.symbols.filter((symbol) => {
       // The first beat is always sounded, and halves start on beats 1 and 3.
       if (beat === 0 && symbolInfo[symbol].onsets[0] !== 0) return false;
@@ -99,8 +101,8 @@ export function patternOnsets(pattern: PlacedSymbol[]) {
 }
 
 /** The pattern in words, bar by bar. */
-export function describePattern(pattern: PlacedSymbol[]) {
-  return Array.from({ length: BARS }, (_, bar) => {
+export function describePattern(pattern: PlacedSymbol[], bars = BARS) {
+  return Array.from({ length: bars }, (_, bar) => {
     const symbols = pattern.filter((item) => Math.floor(item.beat / BEATS_PER_BAR) === bar);
     return `Compás ${bar + 1}: ${symbols.map((item) => symbolInfo[item.symbol].label).join(", ")}`;
   }).join(". ");

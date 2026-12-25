@@ -77,6 +77,9 @@ progreso / cola de práctica`
   niveles de patrones que se tocan con el dedo o el teclado; mide si cada toque se
   adelanta o se atrasa. Todo ocurre en el cliente (`src/lib/rhythm/`), también el
   avance. Decisiones y límites en [`docs/rhythm-tapping.md`](docs/rhythm-tapping.md).
+- Dictado: `/dictation`, desde Ejercicios. Cuatro niveles de ritmo y dos de melodía
+  que se escuchan y se escriben. Contenido, evaluación y avance viven en el cliente
+  (`src/lib/dictation/`). Decisiones y límites en [`docs/dictation.md`](docs/dictation.md).
 - Ruta de voz (piloto): `/voice`, con seis lecciones que escuchan al estudiante
   con el motor del afinador. Contenido y avance viven en el cliente
   (`src/lib/voice/`); no usa la API ni cuenta para el progreso de la cuenta.
@@ -240,8 +243,8 @@ están en [`docs/current-status.md`](docs/current-status.md).
 
 - [ ] Ritmo: ya hay pulsación con patrones graduados; faltan otros compases,
   síncopas y puntillos.
-- [ ] Escucha: dictado melódico/rítmico, calidad de acordes, progresiones y
-  distintos timbres; no depender de un solo sonido MIDI.
+- [ ] Escucha: ya hay dictado corto, calidad de acordes y progresiones; faltan
+  dictado de ritmo y melodía a la vez y distintos timbres; no depender de un solo sonido MIDI.
 - [ ] MIDI Web: detectar notas, acordes y timing de un teclado externo, con
   alternativa completa en teclado visual.
 - [ ] Canciones y acompañamiento: fragmentos pequeños, tempo ajustable,
