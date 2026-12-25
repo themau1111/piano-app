@@ -26,9 +26,9 @@ Usa Node 20 o posterior y npm (el lockfile es `package-lock.json`).
 | Tipos | `npx tsc --noEmit` |
 | Lint | `npm run lint` |
 | Build de producción | `npm run build` |
-| Pruebas del afinador, la voz, el ritmo, el piano y el dictado | `npm test` (Node 22.18 o posterior) |
+| Pruebas del afinador, la voz, el ritmo, el piano, la guitarra y el dictado | `npm test` (Node 22.18 o posterior) |
 
-- Sólo el afinador, las rutas de voz y piano, el ritmo y el dictado tienen pruebas. Antes de dar algo por terminado
+- Sólo el afinador, las rutas de voz, piano y guitarra, el ritmo y el dictado tienen pruebas. Antes de dar algo por terminado
   ejecuta `npm run build`: incluye lint y tipos, y es lo que ejecuta Vercel. Que
   `tsc` apruebe no basta.
 - El build necesita `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`;
@@ -47,6 +47,7 @@ Usa Node 20 o posterior y npm (el lockfile es `package-lock.json`).
 - `src/lib/dictation/`: niveles, evaluación y avance de `/dictation`.
 - `src/lib/voice/`: lecciones, evaluación y avance de la ruta de voz (`/voice`).
 - `src/lib/piano/`: lecciones, evaluación y avance de la ruta de piano (`/piano`).
+- `src/lib/guitar/`: lecciones, evaluación, sonido y avance de la ruta de guitarra (`/guitar`).
 - `src/app/admin/page.tsx`: catálogo, lecciones y seeds.
 
 ## Requieren permiso explícito del usuario

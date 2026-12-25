@@ -27,6 +27,8 @@ type PlayOptions = {
   /** Notes to sound over the clicks, in beats. */
   notes?: number[];
   tones?: HeldTone[];
+  /** Adds other sounds; `timeOf` turns a beat into audio time. */
+  schedule?: (context: AudioContext, output: AudioNode, timeOf: (beat: number) => number) => void;
   /** Receives the taps in ms from the first beat, unless it was stopped. */
   onEnd?: (tapsMs: number[]) => void;
 };
@@ -51,7 +53,7 @@ export function useRhythmPlayer() {
     setBeat(null);
   }, []);
 
-  const play = useCallback(async ({ tempo, beats, notes = [], tones = [], onEnd }: PlayOptions) => {
+  const play = useCallback(async ({ tempo, beats, notes = [], tones = [], schedule, onEnd }: PlayOptions) => {
     stop();
     const currentRequest = request.current;
     setError(null);
@@ -75,7 +77,7 @@ export function useRhythmPlayer() {
       const start = context.currentTime + LEAD_SECONDS;
       const origin = start + COUNT_IN_BEATS * secondsPerBeat;
       for (let i = -COUNT_IN_BEATS; i < beats; i++) {
-        sound(origin + i * secondsPerBeat, i % 4 === 0 ? 1600 : 1100, 0.05, notes.length || tones.length ? 0.2 : 0.5);
+        sound(origin + i * secondsPerBeat, i % 4 === 0 ? 1600 : 1100, 0.05, notes.length || tones.length || schedule ? 0.2 : 0.5);
       }
       notes.forEach((note) => sound(origin + note * secondsPerBeat, 440, 0.22, 0.6));
       // A few harmonics keep the notes audible on phone speakers.
@@ -93,6 +95,8 @@ export function useRhythmPlayer() {
         oscillator.start(begin);
         oscillator.stop(finish);
       });
+
+      schedule?.(context, output, (at) => origin + at * secondsPerBeat);
 
       const current: Session = { context, output, origin, clockGap: Infinity, taps: [], frame: 0 };
       session.current = current;
@@ -120,9 +124,11 @@ export function useRhythmPlayer() {
     }
   }, [stop]);
 
-  /** `time` is the event's own timestamp, which is not affected by a busy page. */
+  /** `time` is the event's own timestamp, which is not affected by a busy page. Returns whether it was counted. */
   const tap = useCallback((time: number) => {
-    session.current?.taps.push(time);
+    if (!session.current) return false;
+    session.current.taps.push(time);
+    return true;
   }, []);
 
   useEffect(() => {

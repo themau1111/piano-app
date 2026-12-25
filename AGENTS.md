@@ -68,7 +68,7 @@ progreso / cola de práctica`
   ejercicio y `/practice/[id]` crea una sesión nueva con cantidad de ejercicios,
   intentos y tiempo opcional. No desbloquea rutas; contrato en
   [`docs/practice-model.md`](docs/practice-model.md).
-- Afinador de voz: `/tuner`, desde el menú y Ejercicios. Muestra la nota
+- Afinador de voz: `/tuner`, desde Instrumentos y Ejercicios. Muestra la nota
   cantada, su desviación y su trazo, y permite practicar una nota objetivo en
   cualquier octava. Analiza una sola voz en el dispositivo, sin grabar ni enviar
   audio. No guarda progreso ni evalúa ejercicios. Decisiones y límites en
@@ -88,6 +88,10 @@ progreso / cola de práctica`
   el teclado de la computadora o con un piano MIDI. Evalúa qué notas se tocan y en
   qué orden, no el ritmo. Contenido y avance viven en el cliente (`src/lib/piano/`).
   Decisiones y límites en [`docs/piano-path.md`](docs/piano-path.md).
+- Ruta de guitarra (piloto): `/guitar`, con seis lecciones de afinación, tablatura,
+  dos acordes y rasgueo. El micrófono afina y reconoce notas sueltas, no acordes.
+  Contenido y avance viven en el cliente (`src/lib/guitar/`). Decisiones y límites en
+  [`docs/guitar-path.md`](docs/guitar-path.md).
 - Contenido: secciones y temas navegables bajo `src/app/sections/`.
   **Continuar ruta** abre `solfege-foundations`. El menú oculta `intermediate` y
   `advanced` mientras repitan los temas de `basic`; siguen accesibles por URL
@@ -153,8 +157,9 @@ react-piano y Tonal. Se usa una fuente Bravura local para música.
   migraciones y compatibilidad de runs existentes cuando corresponda.
 - El teclado visual funciona; hay un metrónomo audible local y una guía de
   conteo opcional en ritmo. La entrada MIDI sólo existe en `/piano`, sin
-  probar con un instrumento real, y sólo `/rhythm` evalúa el tiempo de los toques. Sólo la ruta de voz evalúa por micrófono; ni ella ni el
-  afinador se han probado con voces reales.
+  probar con un instrumento real, y sólo `/rhythm` y las dos últimas lecciones de `/guitar` evalúan
+  el tiempo de los toques. Sólo las rutas de voz y guitarra evalúan por micrófono; ni ellas ni el
+  afinador se han probado con voces o guitarras reales.
 - El chat actual usa Gemini mediante `/api/chat/stream`; no es todavía un tutor
   conectado al progreso ni una fuente curricular.
 - Lecciones, bloques y progreso de lección ya tienen persistencia, contrato

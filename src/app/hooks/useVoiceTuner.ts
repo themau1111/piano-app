@@ -267,5 +267,7 @@ export function useVoiceTuner(targetMidi: number | null, onFrame?: (time: number
   return {
     status, error, heardNoteInSilence, achieved, snapshot, start, stop, playReference,
     measureNoise: useCallback(() => recalibrate.current(), []),
+    /** For sounds that the page plays by other means. */
+    ignoreFor: useCallback((ms: number) => { mutedUntil.current = performance.now() + ms; }, []),
   };
 }

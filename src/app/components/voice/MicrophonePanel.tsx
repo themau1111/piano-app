@@ -28,7 +28,7 @@ export function MicrophonePanel({ status, error, heardNoteInSilence, start, stop
       {error && <p role="alert" className="mt-4 rounded-xl border border-rose-300/30 bg-rose-300/10 px-4 py-3 text-sm text-rose-100">{error}</p>}
       {heardNoteInSilence && isOn && (
         <p role="status" className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">
-          Escuché una nota mientras medía el silencio, así que no estoy filtrando el ruido. Pulsa «Volver a medir el ruido» sin cantar.
+          Escuché una nota mientras medía el silencio, así que no estoy filtrando el ruido. Pulsa «Volver a medir el ruido» sin cantar ni tocar.
         </p>
       )}
     </div>

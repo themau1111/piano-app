@@ -2,6 +2,18 @@
 
 Actualizado: 25 de diciembre de 2026 (UTC).
 
+## Ruta de guitarra (piloto) — 25 de diciembre
+
+- `/guitar`: seis lecciones, sólo en el frontend, sin API ni base de datos. Detalle
+  en [`guitar-path.md`](guitar-path.md).
+- El menú agrupa Voz, Piano, Guitarra y Afinador en «Instrumentos»: por separado ya no
+  cabían a 1024 px.
+- En la rama `claude/project-thread-qpbeqg`; falta permiso para publicar.
+- Validado con `npm run build`, `npm test` y Chromium: ratón, teclado, 390 px y
+  micrófono simulado con cuerdas sintéticas. Nadie la ha oído todavía.
+- Pendiente: guitarra y teléfonos reales, y revisión de un docente. El usuario ya
+  tiene quien revise; lo hará cuando la plataforma esté pulida.
+
 ## Dictado — 25 de diciembre
 
 - `/dictation`: cuatro niveles de ritmo y dos de melodía, sólo en el frontend.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { RoundPicker } from "@/app/components/RoundPicker";
 import { useMidiKeyboard } from "@/app/hooks/useMidiKeyboard";
 import { usePianoSound } from "@/app/hooks/usePianoSound";
 import { cn } from "@/lib/cn";
@@ -70,14 +71,7 @@ export function PianoPractice({ lesson, achieved, noteName, chordName, onRoundDo
 
   return (
     <div>
-      <div role="group" aria-label="Rondas" className="flex flex-wrap gap-2">
-        {lesson.rounds.map((item, i) => (
-          <button key={item.title} type="button" aria-pressed={i === round} onClick={() => choose(i)}
-            className={cn("rounded-xl border px-3 py-2 text-sm", i === round ? "border-cyan-300 bg-cyan-300/10 text-cyan-50" : "border-white/15 text-white/70 hover:bg-white/5")}>
-            {i + 1}. {item.title}{achieved.includes(i) && <><span aria-hidden="true" className="text-emerald-300"> ✓</span><span className="sr-only">, lograda</span></>}
-          </button>
-        ))}
-      </div>
+      <RoundPicker rounds={lesson.rounds} current={round} achieved={achieved} onChoose={choose} />
 
       <div className="mt-5"><PianoScore steps={steps} barred={lesson.barred} current={state.index} /></div>
 
