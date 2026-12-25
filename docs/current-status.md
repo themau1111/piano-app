@@ -6,12 +6,11 @@ Actualizado: 25 de diciembre de 2026 (UTC).
 
 - La ruta pasa de diez a diecinueve temas en las cuatro etapas. Los textos y
   ejercicios están en `src/admin/solfege-expansion.ts` de la API.
-- Publicado en `main` de ambos el 25 de diciembre con permiso. Los temas no aparecen
-  hasta pulsar «Añadir nueve temas de solfeo» en Administración, que requiere permiso.
-- Después de publicar, los temas se cargan con «Añadir nueve temas de solfeo» en
-  `/admin`. Es una escritura en producción: sólo con permiso del usuario. No
-  cambia los textos anteriores, sólo el orden y la lección siguiente. Se puede
-  repetir sin duplicar.
+- Publicado en `main` de ambos y cargado en la base real el 25 de diciembre, con
+  permiso. Se cargó por SQL con el mismo contenido del seed, no con el botón de
+  `/admin`. No cambió los textos anteriores, sólo el orden y la lección siguiente.
+- Sin comprobar: que Render sirva la API nueva (los temas con `melody_match`,
+  corcheas o acordes de oído la necesitan) y la revisión musical de los textos.
 - Nuevo tipo `melody_match`, corcheas en `rhythm_count` y progresiones de oído en
   `chord_identification`.
 - El pentagrama ahora dibuja las plicas en claro y cabe completo en móvil; Fa
