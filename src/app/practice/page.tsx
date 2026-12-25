@@ -21,6 +21,10 @@ export default function PracticePage() {
       <h1 className="mt-2 text-3xl font-semibold">Elige una habilidad y hazla tuya.</h1>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">Cada sesión es nueva. Elige qué practicar, cuántos ejercicios hacer, intentos y límite de tiempo.</p>
     </section>
+    <Link href="/rhythm" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-white/10 bg-white/5 p-5 transition hover:bg-white/10">
+      <span><span className="block text-xl font-medium">Toca el ritmo</span><span className="mt-1 block text-sm leading-6 text-white/65">Lee un patrón, tócalo y mira si te adelantas o te atrasas.</span></span>
+      <span className="text-sm font-medium text-cyan-200">Abrir ritmo →</span>
+    </Link>
     <Link href="/voice" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-white/10 bg-white/5 p-5 transition hover:bg-white/10">
       <span><span className="block text-xl font-medium">Ruta de voz</span><span className="mt-1 block text-sm leading-6 text-white/65">Seis lecciones para igualar notas, sostenerlas y cantar una frase.</span></span>
       <span className="text-sm font-medium text-cyan-200">Abrir ruta →</span>

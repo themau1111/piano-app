@@ -73,6 +73,10 @@ progreso / cola de práctica`
   cualquier octava. Analiza una sola voz en el dispositivo, sin grabar ni enviar
   audio. No guarda progreso ni evalúa ejercicios. Decisiones y límites en
   [`docs/voice-tuner.md`](docs/voice-tuner.md).
+- Toca el ritmo: `/rhythm`, desde Ejercicios y la etapa 1 de solfeo. Cinco
+  niveles de patrones que se tocan con el dedo o el teclado; mide si cada toque se
+  adelanta o se atrasa. Todo ocurre en el cliente (`src/lib/rhythm/`), también el
+  avance. Decisiones y límites en [`docs/rhythm-tapping.md`](docs/rhythm-tapping.md).
 - Ruta de voz (piloto): `/voice`, con seis lecciones que escuchan al estudiante
   con el motor del afinador. Contenido y avance viven en el cliente
   (`src/lib/voice/`); no usa la API ni cuenta para el progreso de la cuenta.
@@ -140,8 +144,8 @@ react-piano y Tonal. Se usa una fuente Bravura local para música.
   implementan y validan de forma coordinada en el repositorio hermano, con
   migraciones y compatibilidad de runs existentes cuando corresponda.
 - El teclado visual funciona; hay un metrónomo audible local y una guía de
-  conteo opcional en ritmo. La entrada MIDI y la evaluación de tempo no
-  están implementadas. Sólo la ruta de voz evalúa por micrófono; ni ella ni el
+  conteo opcional en ritmo. La entrada MIDI no está implementada y sólo
+  `/rhythm` evalúa el tiempo de los toques. Sólo la ruta de voz evalúa por micrófono; ni ella ni el
   afinador se han probado con voces reales.
 - El chat actual usa Gemini mediante `/api/chat/stream`; no es todavía un tutor
   conectado al progreso ni una fuente curricular.
@@ -229,7 +233,8 @@ están en [`docs/current-status.md`](docs/current-status.md).
 
 ### Después: mejorar la práctica musical
 
-- [ ] Ritmo: lectura, pulsación, metrónomo y patrones graduados.
+- [ ] Ritmo: ya hay pulsación con patrones graduados; faltan otros compases,
+  síncopas y puntillos.
 - [ ] Escucha: dictado melódico/rítmico, calidad de acordes, progresiones y
   distintos timbres; no depender de un solo sonido MIDI.
 - [ ] MIDI Web: detectar notas, acordes y timing de un teclado externo, con

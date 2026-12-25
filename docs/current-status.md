@@ -2,6 +2,17 @@
 
 Actualizado: 24 de diciembre de 2026 (UTC).
 
+## Toca el ritmo — 25 de diciembre
+
+- Página `/rhythm` con cinco niveles. Sólo frontend; detalle en
+  [`rhythm-tapping.md`](rhythm-tapping.md).
+- En la rama `claude/project-thread-qpbeqg`; falta permiso para publicar.
+- Validado con `npm test`, `npm run build` y Chromium con toques simulados, por
+  teclado y a 390 px.
+- Pendiente: teléfonos y audífonos inalámbricos reales, y revisión musical.
+- Hallazgo: los navegadores rechazan `public/fonts/BravuraText.otf` (tabla
+  `cmap` inválida). VexFlow no la usa; los silencios de `/rhythm` son trazos SVG.
+
 ## Ruta de voz, piloto — 25 de diciembre
 
 - Seis lecciones en `/voice`, enlazadas en el menú y en Ejercicios. Sólo

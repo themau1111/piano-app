@@ -54,6 +54,7 @@ export default function SectionPage({ params }: { params: Promise<{ code: string
             <header className="mb-4">
               <h2 className="text-xl font-semibold">{stage.title}</h2>
               <p className="mt-1 text-sm leading-6 text-white/65">{stage.description}</p>
+              {stage.extra && <Link href={stage.extra.href} className="mt-1 inline-block text-sm text-cyan-200 underline underline-offset-4 hover:text-cyan-100">{stage.extra.label}</Link>}
             </header>
           )}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

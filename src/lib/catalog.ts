@@ -11,13 +11,19 @@ export function visibleSections<T extends { code: string }>(sections: T[]) {
     .sort((left, right) => Number(right.code === MAIN_ROUTE_CODE) - Number(left.code === MAIN_ROUTE_CODE));
 }
 
-export type RouteStage = { title: string; description: string };
+export type RouteStage = {
+  title: string;
+  description: string;
+  /** Practice outside the catalog that supports the stage. */
+  extra?: { href: string; label: string };
+};
 
 const MAIN_ROUTE_STAGES: Array<RouteStage & { topicCodes: string[] }> = [
   {
     title: "Escuchar y contar",
     description: "Siente el pulso, distingue si el sonido sube o baja y nombra las notas.",
     topicCodes: ["pulse-and-silence", "height-and-direction", "natural-notes"],
+    extra: { href: "/rhythm", label: "Toca el pulso con el dedo" },
   },
   {
     title: "Leer",
@@ -45,7 +51,7 @@ export function groupTopicsByStage<T extends { code: string }>(sectionCode: stri
 
   const staged = new Set(MAIN_ROUTE_STAGES.flatMap((stage) => stage.topicCodes));
   const groups: Array<{ stage: RouteStage | null; topics: T[] }> = MAIN_ROUTE_STAGES.map((stage, index) => ({
-    stage: { title: `Etapa ${index + 1}: ${stage.title}`, description: stage.description },
+    stage: { title: `Etapa ${index + 1}: ${stage.title}`, description: stage.description, extra: stage.extra },
     topics: topics.filter((topic) => stage.topicCodes.includes(topic.code)),
   }));
   groups.push({
