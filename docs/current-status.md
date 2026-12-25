@@ -6,7 +6,7 @@ Actualizado: 25 de diciembre de 2026 (UTC).
 
 - `/piano`: seis lecciones, sólo en el frontend, sin API ni base de datos. Detalle
   en [`piano-path.md`](piano-path.md).
-- En la rama `claude/project-thread-qpbeqg`; falta permiso para publicar.
+- Publicada en `main` como ruta de prueba el 25 de diciembre, con permiso.
 - Validado con `npm run build`, `npm test` y Chromium: ratón, teclado, táctil con
   varios dedos, MIDI simulado y 390 px. El sonido no se pudo oír en la prueba.
 - Pendiente: piano MIDI real, teléfonos reales y revisión de un docente.
