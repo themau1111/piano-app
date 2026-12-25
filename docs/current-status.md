@@ -6,7 +6,8 @@ Actualizado: 25 de diciembre de 2026 (UTC).
 
 - La ruta pasa de diez a diecinueve temas en las cuatro etapas. Los textos y
   ejercicios están en `src/admin/solfege-expansion.ts` de la API.
-- En la rama `claude/project-thread-qpbeqg` de ambos; falta permiso para publicar.
+- Publicado en `main` de ambos el 25 de diciembre con permiso. Los temas no aparecen
+  hasta pulsar «Añadir nueve temas de solfeo» en Administración, que requiere permiso.
 - Después de publicar, los temas se cargan con «Añadir nueve temas de solfeo» en
   `/admin`. Es una escritura en producción: sólo con permiso del usuario. No
   cambia los textos anteriores, sólo el orden y la lección siguiente. Se puede
