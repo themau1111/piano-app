@@ -7,6 +7,7 @@ import { GuitarParts } from "@/app/components/guitar/GuitarParts";
 import { GuitarPractice } from "@/app/components/guitar/GuitarPractice";
 import { VoiceStateBadge } from "@/app/components/voice/VoiceStateBadge";
 import { useNotationLocale } from "@/app/hooks/useNotationLocale";
+import { usePageTitle } from "@/app/hooks/usePageTitle";
 import { guitarLessons } from "@/lib/guitar/lessons";
 import { guitarProgress } from "@/lib/guitar/progress";
 import { formatChord, formatNote } from "@/lib/notation";
@@ -22,6 +23,7 @@ export default function GuitarLessonPage({ params }: { params: Promise<{ lesson:
 
   const position = guitarLessons.findIndex((item) => item.id === id);
   const lesson = guitarLessons[position];
+  usePageTitle(lesson?.title);
   if (!lesson) {
     return (
       <main className="p-8 text-white/70">
@@ -33,7 +35,7 @@ export default function GuitarLessonPage({ params }: { params: Promise<{ lesson:
 
   return (
     <main className="mx-auto max-w-3xl px-4 pb-24 pt-10 text-white">
-      <Link href="/guitar" className="text-sm text-cyan-200 hover:text-cyan-100">← Volver a la ruta de guitarra</Link>
+      <Link href="/guitar" className="inline-flex min-h-6 items-center text-sm text-cyan-200 hover:text-cyan-100">← Volver a la ruta de guitarra</Link>
       <header className="mt-5 rounded-[28px] border border-white/10 bg-white/5 p-6">
         {progress && <VoiceStateBadge state={roundLessonState(progress, lesson)} />}
         <h1 className="mt-2 text-3xl font-semibold">{lesson.title}</h1>

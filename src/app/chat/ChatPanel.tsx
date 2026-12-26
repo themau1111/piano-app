@@ -1,10 +1,7 @@
 "use client";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from "@headlessui/react";
-import { useQuery } from "@tanstack/react-query";
-import { getMyPreferences } from "../../lib/api/api";
 import type { ChatMessage } from "../../lib/chat/types";
-import type { Prefs } from "../../lib/prefs";
 import { cn } from "../../lib/cn";
 import { useTyping } from "@/context/TypingContext";
 
@@ -12,15 +9,14 @@ function Bubble({ role, children }: { role: "user" | "assistant"; children: Reac
   const isUser = role === "user";
   return (
     <div className={cn("flex", isUser ? "justify-end" : "justify-start")}>
-      <div className={cn("max-w-[80%] rounded-2xl px-3 py-2 text-sm leading-relaxed", isUser ? "bg-white text-black" : "bg-white/10 text-white border border-white/10")}>
+      <div className={cn("max-w-[80%] whitespace-pre-line rounded-2xl px-3 py-2 text-sm leading-relaxed", isUser ? "bg-white text-black" : "bg-white/10 text-white border border-white/10")}>
         {children}
       </div>
     </div>
   );
 }
 
-export function ChatPanel({ open, onClose, userId, username }: { open: boolean; onClose: () => void; userId?: string; username?: string }) {
-  const { data: prefs } = useQuery({ queryKey: ["prefs-for-chat"], queryFn: getMyPreferences, enabled: open });
+export function ChatPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       role: "system",
@@ -38,14 +34,9 @@ export function ChatPanel({ open, onClose, userId, username }: { open: boolean; 
   }, [messages, open]);
 
   const suggestions = useMemo(
-    () => ["Crea una rutina de 20 min para hoy", "Explícame los acordes mayores con ejemplos", "Ejercicio de oído para intervalos", "Recomiéndame una canción nivel intermedio"],
+    () => ["¿Qué es un compás?", "¿Cómo se forma un acorde mayor?", "¿Cómo distingo una tercera de una cuarta?"],
     []
   );
-
-  const chatPrefs = useMemo(() => {
-    if (!prefs) return null;
-    return prefs as Partial<Prefs>;
-  }, [prefs]);
 
   async function sendMessage(text: string) {
     const content = text.trim();
@@ -63,14 +54,10 @@ export function ChatPanel({ open, onClose, userId, username }: { open: boolean; 
     setMessages((m) => [...m, { role: "assistant", content: "" }]);
 
     try {
-      const res = await fetch("api/chat/stream", {
+      const res = await fetch("/api/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: base,
-          userContext: { userId, username },
-          preferences: prefs ?? undefined,
-        }),
+        body: JSON.stringify({ messages: base }),
       });
 
       if (!res.ok) throw new Error("HTTP error");
@@ -102,7 +89,7 @@ export function ChatPanel({ open, onClose, userId, username }: { open: boolean; 
         const current = copy[assistantIndex];
         copy[assistantIndex] = {
           ...current,
-          content: (current?.content ?? "") + "\n\n[Ocurrió un error. Intenta de nuevo.]",
+          content: (current?.content ? `${current.content}\n\n` : "") + "No pude responder. Inténtalo de nuevo en un momento.",
         };
         return copy;
       });
@@ -150,8 +137,8 @@ export function ChatPanel({ open, onClose, userId, username }: { open: boolean; 
                 <div className="flex items-start justify-between gap-4 p-5 border-b border-white/10">
                   <div>
                     <DialogTitle className="font-semibold">Asistente de MusicAula</DialogTitle>
-                    <p className="text-xs text-white/60 mt-1">
-                      Personalizado para {chatPrefs?.primaryInstrument ?? "piano"} · nivel {chatPrefs?.level ?? "beginner"}
+                    <p className="text-xs text-white/65 mt-1">
+                      Resuelve dudas de música. Puede equivocarse y no conoce tu avance.
                     </p>
                   </div>
                   <button
@@ -167,12 +154,13 @@ export function ChatPanel({ open, onClose, userId, username }: { open: boolean; 
                 </div>
 
                 {/* Messages */}
-                <div className="flex-1 p-5 space-y-3 overflow-y-auto">
+                <div aria-live="polite" className="flex-1 p-5 space-y-3 overflow-y-auto">
+                  {messages.length === 1 && <p className="text-sm leading-6 text-white/75">Escribe tu duda o elige una de las ideas de abajo.</p>}
                   {messages
                     .filter((m) => m.role !== "system")
                     .map((m, i) => (
                       <Bubble key={i} role={m.role as "user" | "assistant"}>
-                        {m.content}
+                        {m.content || "Pensando…"}
                       </Bubble>
                     ))}
                   <div ref={endRef} />
@@ -182,7 +170,7 @@ export function ChatPanel({ open, onClose, userId, username }: { open: boolean; 
                 <div className="p-4 border-t border-white/10">
                   <div className="flex flex-wrap gap-2 mb-3">
                     {suggestions.map((s) => (
-                      <button key={s} onClick={() => sendMessage(s)} className="text-xs rounded-full border border-white/15 px-3 py-1 hover:bg-white/10">
+                      <button key={s} onClick={() => sendMessage(s)} disabled={sending} className="disabled:opacity-60 text-xs rounded-full border border-white/15 px-3 py-1 hover:bg-white/10">
                         {s}
                       </button>
                     ))}
@@ -196,7 +184,8 @@ export function ChatPanel({ open, onClose, userId, username }: { open: boolean; 
                       onBlur={() => setTyping(false)}
                       onKeyUp={(e) => e.stopPropagation()}
                       rows={2}
-                      placeholder="Escribe tu mensaje… (Enter para enviar · Shift+Enter para salto de línea)"
+                      placeholder="Escribe tu duda"
+                      aria-label="Tu mensaje"
                       className="w-full resize-none bg-transparent outline-none placeholder:text-white/50"
                       disabled={sending}
                     />

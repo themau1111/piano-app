@@ -2,6 +2,24 @@
 
 Actualizado: 26 de diciembre de 2026 (UTC).
 
+## Pulido antes de la revisión docente — 26 de diciembre
+
+- Se recorrieron las 104 pantallas en computadora y a 390 px con axe-core. En la rama
+  de trabajo, sin publicar hasta tener permiso.
+- `rhythm_pulse` vuelve a dibujar los cuatro pulsos: se había quitado en `16baa85` y
+  el ejercicio sólo se podía adivinar.
+- El chat no contestaba: Google retiró `gemini-2.0-flash` y, además, la dirección era
+  relativa y fallaba fuera de la portada. Ahora usa `gemini-3.8-flash`, también si
+  `GEMINI_MODEL` apunta a un modelo retirado. La API conserva el valor viejo en
+  `src/chat/chat.service.ts`; el sitio no usa esa ruta.
+- Un ejercicio guardado que ya no existe se reemplaza por uno nuevo en vez de dejar la
+  pantalla en error. Hay avisos al fallar el envío, 404 y error en español, y título
+  de pestaña por página.
+- Perfil, preferencias, práctica, portada e inicio de sesión dicen sólo lo que hacen.
+- En el teléfono el teclado de dos octavas se desplaza con botones (`KeyboardScroller`).
+- Validado con `npm run build`, `npm test` y Chromium contra una API en memoria. El
+  chat se probó con un Google simulado: falta comprobarlo en el sitio.
+
 ## Ruta de guitarra (piloto) — 25 de diciembre
 
 - `/guitar`: seis lecciones, sólo en el frontend, sin API ni base de datos. Detalle

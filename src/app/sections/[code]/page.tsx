@@ -4,6 +4,8 @@ import Link from "next/link";
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { TopicStateBadge } from "@/app/components/TopicStateBadge";
+import { PageMessage } from "@/app/components/PageMessage";
+import { usePageTitle } from "@/app/hooks/usePageTitle";
 import { useExerciseProgress } from "@/app/hooks/useExerciseProgress";
 import { fetchSections, fetchTopicsBySectionCode } from "@/lib/api/api";
 import { groupTopicsByStage, MAIN_ROUTE_CODE } from "@/lib/catalog";
@@ -22,6 +24,10 @@ export default function SectionPage({ params }: { params: Promise<{ code: string
   const { data: progress, error: progressError } = useExerciseProgress();
 
   const section = sections?.find((item) => item.code === code);
+  usePageTitle(section?.title);
+
+  if (sections && !section) return <PageMessage back={{ href: `/sections/${MAIN_ROUTE_CODE}`, label: "Ver la ruta principal" }}>No encontramos esta ruta.</PageMessage>;
+
   const states = new Map(
     (topics ?? []).map((topic) => [topic.id, progress ? topicState(topic, progress) : null]),
   );
@@ -29,12 +35,12 @@ export default function SectionPage({ params }: { params: Promise<{ code: string
   const mastered = evaluable.filter((state) => state === "mastered").length;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 text-white">
+    <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 text-white">
       <div className="rounded-[28px] border border-white/10 bg-white/5 p-6">
         <p className="text-xs uppercase tracking-[0.22em] text-cyan-300/70">
           {code === MAIN_ROUTE_CODE ? "Ruta principal" : "Ruta"}
         </p>
-        <h1 className="mt-2 text-3xl font-semibold">{section?.title ?? "Sección"}</h1>
+        <h1 className="mt-2 text-3xl font-semibold">{section?.title ?? "Cargando ruta…"}</h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-white/70">
           {section?.description ?? "Explora los temas y empieza a practicar."}
         </p>

@@ -8,6 +8,7 @@ import { RangePresets } from "@/app/components/voice/RangePresets";
 import { SingingPractice } from "@/app/components/voice/SingingPractice";
 import { VoiceStateBadge } from "@/app/components/voice/VoiceStateBadge";
 import { useNotationLocale } from "@/app/hooks/useNotationLocale";
+import { usePageTitle } from "@/app/hooks/usePageTitle";
 import { formatNote } from "@/lib/notation";
 import { voiceLessons } from "@/lib/voice/lessons";
 import { readVoiceProgress, savePracticeByEar, saveRange, saveRound, voiceLessonState, type VoiceProgress } from "@/lib/voice/progress";
@@ -21,6 +22,7 @@ export default function VoiceLessonPage({ params }: { params: Promise<{ lesson: 
 
   const position = voiceLessons.findIndex((item) => item.id === id);
   const lesson = voiceLessons[position];
+  usePageTitle(lesson?.title);
   if (!lesson) {
     return (
       <main className="p-8 text-white/70">
@@ -32,7 +34,7 @@ export default function VoiceLessonPage({ params }: { params: Promise<{ lesson: 
 
   return (
     <main className="mx-auto max-w-3xl px-4 pb-24 pt-10 text-white">
-      <Link href="/voice" className="text-sm text-cyan-200 hover:text-cyan-100">← Volver a la ruta de voz</Link>
+      <Link href="/voice" className="inline-flex min-h-6 items-center text-sm text-cyan-200 hover:text-cyan-100">← Volver a la ruta de voz</Link>
       <header className="mt-5 rounded-[28px] border border-white/10 bg-white/5 p-6">
         {progress && <VoiceStateBadge state={voiceLessonState(progress, lesson.id)} />}
         <h1 className="mt-2 text-3xl font-semibold">{lesson.title}</h1>

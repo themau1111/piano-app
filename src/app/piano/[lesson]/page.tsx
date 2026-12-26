@@ -6,6 +6,7 @@ import { Note } from "tonal";
 import { PianoPractice } from "@/app/components/piano/PianoPractice";
 import { VoiceStateBadge } from "@/app/components/voice/VoiceStateBadge";
 import { useNotationLocale } from "@/app/hooks/useNotationLocale";
+import { usePageTitle } from "@/app/hooks/usePageTitle";
 import { formatChord, formatNote } from "@/lib/notation";
 import { pianoLessons } from "@/lib/piano/lessons";
 import { pianoLessonState, readPianoProgress, savePianoRound, type PianoProgress } from "@/lib/piano/progress";
@@ -20,6 +21,7 @@ export default function PianoLessonPage({ params }: { params: Promise<{ lesson: 
 
   const position = pianoLessons.findIndex((item) => item.id === id);
   const lesson = pianoLessons[position];
+  usePageTitle(lesson?.title);
   if (!lesson) {
     return (
       <main className="p-8 text-white/70">
@@ -31,7 +33,7 @@ export default function PianoLessonPage({ params }: { params: Promise<{ lesson: 
 
   return (
     <main className="mx-auto max-w-3xl px-4 pb-24 pt-10 text-white">
-      <Link href="/piano" className="text-sm text-cyan-200 hover:text-cyan-100">← Volver a la ruta de piano</Link>
+      <Link href="/piano" className="inline-flex min-h-6 items-center text-sm text-cyan-200 hover:text-cyan-100">← Volver a la ruta de piano</Link>
       <header className="mt-5 rounded-[28px] border border-white/10 bg-white/5 p-6">
         {progress && <VoiceStateBadge state={pianoLessonState(progress, lesson)} />}
         <h1 className="mt-2 text-3xl font-semibold">{lesson.title}</h1>

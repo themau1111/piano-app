@@ -1,41 +1,41 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { PageMessage } from "../components/PageMessage";
 import { PreferencesForm } from "../components/preferences/PreferencesForm";
 import { usePreferences } from "../hooks/usePreferences";
 
 export default function PreferencesPage() {
   const router = useRouter();
   const { data, setData, loading, saving, save } = usePreferences();
+  const [failed, setFailed] = useState(false);
 
-  if (loading) return <div className="p-8 text-white">Cargando…</div>;
+  if (loading) return <PageMessage>Cargando preferencias…</PageMessage>;
 
   async function handleSave() {
-    await save(data);
+    setFailed(false);
     // Music notation follows the existing global language preference. Keep a
     // small local mirror so guest practice and the first render stay coherent.
     localStorage.setItem("musicaula:notation-locale", data.locale === "en" ? "en" : "es");
-    router.replace("/");
+    try {
+      await save(data);
+      router.push("/");
+    } catch {
+      setFailed(true);
+    }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0b1325] via-[#0d1530] to-[#161b33]">
-      <header className="sticky top-0 z-40 backdrop-blur border-b border-white/10 bg-[#0b1325]/70">
-        <div className="mx-auto max-w-5xl px-4 h-14 flex items-center justify-between">
-          <h1 className="text-white font-semibold">Preferencias</h1>
-          <div className="flex items-center gap-2">
-            <button onClick={() => router.replace("/")} className="px-3 py-2 rounded-lg border border-white/15 text-white/80 hover:bg-white/10">
-              Omitir por ahora
-            </button>
-            <button onClick={handleSave} disabled={saving} className="px-4 py-2 rounded-lg bg-white/90 text-black font-medium hover:bg-white disabled:opacity-60">
-              {saving ? "Guardando…" : "Guardar y continuar"}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <PreferencesForm pref={data} setPref={setData} />
-      </main>
-    </div>
+    <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 text-white">
+      <h1 className="text-3xl font-semibold">Preferencias</h1>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">
+        Los nombres de las notas cambian en toda la plataforma. Lo demás se guarda como referencia: por ahora no cambia tus lecciones.
+      </p>
+      <div className="mt-6"><PreferencesForm pref={data} setPref={setData} /></div>
+      {failed && <p role="alert" className="mt-4 text-sm text-amber-200">No pudimos guardar tus preferencias. Inténtalo de nuevo.</p>}
+      <button type="button" onClick={() => void handleSave()} disabled={saving} className="mt-6 rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-medium text-slate-950 disabled:opacity-60">
+        {saving ? "Guardando…" : "Guardar preferencias"}
+      </button>
+    </main>
   );
 }

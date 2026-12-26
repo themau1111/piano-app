@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const runtime = "nodejs";
 
+const DEFAULT_MODEL = "gemini-3.8-flash";
+
 type RawMsg = { role: "system" | "user" | "assistant"; content: string };
 type GeminiMsg = { role: "user" | "model"; parts: Array<{ text: string }> };
 
@@ -59,49 +61,39 @@ export async function POST(req: Request) {
       return new Response("Bad request: payload vacío tras normalizar", { status: 400 });
     }
 
-    const model = process.env.GEMINI_MODEL ?? "gemini-2.0-flash";
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`;
-
     const systemInstruction = {
       role: "user", // Gemini v1beta usa esta forma
       parts: [
         {
           text: `Eres "Asistente de MusicAula".
-                  Responde en **español**, de forma **breve y accionable**:
-                  - Máximo 7 viñetas o 120–180 palabras.
-                  - Usa **títulos cortos** y listas con "-" o números.
+                  Responde en español, de forma breve y concreta:
+                  - Máximo 120 palabras.
+                  - Texto sencillo, sin Markdown: nada de asteriscos, almohadillas ni tablas. Para listas usa "-".
                   - Ejemplos concretos y compactos.
                   - Nada de relleno ni emojis; evita párrafos largos.
-                  - Si corresponde, incluye bloques de código/tablitas en Markdown.`,
+                  - Llama a las notas Do, Re, Mi. Si no estás seguro de un dato, dilo.`,
         },
       ],
     };
 
-    const generationConfig = {
-      temperature: 0.6,
-      topP: 0.9,
-      candidateCount: 1,
-      maxOutputTokens: 220, // 👈 cap de longitud
-    };
+    // The limit also counts the model's reasoning, so it leaves room for it.
+    const generationConfig = { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "low" } };
 
-    // build final payload:
-    const payload = {
-      contents, // (los messages normalizados que ya tienes)
-      systemInstruction, // 👈 estilo global
-      generationConfig, // 👈 control de longitud y aleatoriedad
-    };
+    const ask = (model: string) =>
+      fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
+        body: JSON.stringify({ contents, systemInstruction, generationConfig }),
+      });
 
-    const upstream = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    const model = process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
+    let upstream = await ask(model);
+    // Google retires models: a configured one that is gone must not leave the chat mute.
+    if (upstream.status === 404 && model !== DEFAULT_MODEL) upstream = await ask(DEFAULT_MODEL);
 
-    // Si falla, devuelve el texto del error de Google para ver la causa exacta
     if (!upstream.ok) {
-      const txt = await upstream.text();
-      // ⚠️ sólo para depurar. En producción, loguéalo y devuelve 502 genérico.
-      return new Response(`Gemini ${upstream.status}: ${txt}`, { status: 502 });
+      console.error("[/api/chat/stream] Gemini", upstream.status, await upstream.text());
+      return new Response("El asistente no está disponible", { status: 502 });
     }
 
     const j = await upstream.json();

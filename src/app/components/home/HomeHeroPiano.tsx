@@ -9,6 +9,7 @@ import { useKeyboardPreferences } from "@/app/hooks/useKeyboardPreferences";
 import { useNotationLocale } from "@/app/hooks/useNotationLocale";
 import { formatNote } from "@/lib/notation";
 import { KeyboardControls } from "@/app/components/keyboard/KeyboardControls";
+import { KeyboardScroller } from "@/app/components/keyboard/KeyboardScroller";
 
 function midiToLabel(midi: number) {
   return Tone.Frequency(midi, "midi").toNote();
@@ -113,9 +114,9 @@ export function HomeHeroPiano({
     <div className={`border border-cyan-200/10 bg-[linear-gradient(180deg,rgba(10,18,34,0.88),rgba(14,31,58,0.82))] p-4 shadow-2xl ${isExpanded ? "fixed inset-0 z-[70] overscroll-contain overflow-auto rounded-none !bg-[#06101f]" : "rounded-[28px]"}`}>
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-cyan-300/70">Demo interactiva</p>
-          <h2 className="mt-2 text-xl font-semibold text-white">Toca algo antes de entrar a practicar</h2>
-          <p className="mt-2 text-sm leading-6 text-white/65">Puedes usar mouse o teclado de computadora.</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-cyan-300/70">Piano para explorar</p>
+          <h2 className="mt-2 text-xl font-semibold text-white">Toca dos o más notas y mira su distancia</h2>
+          <p className="mt-2 text-sm leading-6 text-white/65">Toca las teclas en la pantalla<span className="hidden sm:inline"> o usa el teclado de tu computadora</span>.</p>
         </div>
       </div>
 
@@ -160,10 +161,10 @@ export function HomeHeroPiano({
 
       {(isExpanded || showControls) && <div className="mb-3 rounded-xl border border-white/10 bg-white/5 p-2"><KeyboardControls preferences={preferences} onChange={update} /></div>}
 
-      <div className="overflow-x-auto rounded-[24px] border border-white/10 bg-[#07101f] p-3">
-        <div className={isExpanded ? "h-[min(56dvh,22rem)] min-w-[42rem]" : "h-44 sm:h-52"}>
+      <div className="rounded-[24px] border border-white/10 bg-[#07101f] p-3">
+        <KeyboardScroller range={keyboardRange} className={isExpanded ? "h-[min(56dvh,22rem)]" : "h-44 sm:h-52"}>
           <SimplePiano active={active} onKeyDown={handleDown} onKeyUp={handleUp} range={keyboardRange} captureMode={captureMode} showLabels={preferences.showLabels} />
-        </div>
+        </KeyboardScroller>
       </div>
 
       <div className="mt-4 h-24 overflow-y-auto pr-1" aria-live="polite">

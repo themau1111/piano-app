@@ -22,7 +22,7 @@ export function ProfileForm({ defaultValues, onSubmit, saving }: { defaultValues
           className="w-full rounded-lg bg-white text-black/90 px-3 py-2 outline-none focus:ring-2 focus:ring-slate-300"
         />
         <Error msg={errors.username?.message} />
-        <p className="mt-1 text-xs text-white/60">3–20 caracteres. Letras, números y guión bajo.</p>
+        <span className="mt-1 block text-xs text-white/65">3–20 caracteres. Letras, números y guion bajo.</span>
       </Field>
 
       <Field label="Nombre para mostrar">
@@ -30,7 +30,7 @@ export function ProfileForm({ defaultValues, onSubmit, saving }: { defaultValues
         <Error msg={errors.displayName?.message} />
       </Field>
 
-      <Field label="Bio">
+      <Field label="Sobre ti">
         <textarea
           {...register("bio")}
           rows={4}
@@ -78,14 +78,14 @@ export function ProfileForm({ defaultValues, onSubmit, saving }: { defaultValues
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <div className="mb-2 text-sm text-white/80">{label}</div>
+    <label className="block">
+      <span className="mb-2 block text-sm text-white/80">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }
 
 function Error({ msg }: { msg?: string }) {
   if (!msg) return null;
-  return <div className="mt-1 text-xs text-red-200">{msg}</div>;
+  return <span role="alert" className="mt-1 block text-xs text-red-200">{msg}</span>;
 }

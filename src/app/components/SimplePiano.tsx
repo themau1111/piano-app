@@ -74,12 +74,12 @@ export function SimplePiano({ active, selected = new Set(), onKeyDown, onKeyUp, 
       } else {
         onKeyDown(m);
         capturedNotes.current.add(m);
-        sampler.current?.triggerAttack(midiToNote(m));
+        if (sampler.current?.loaded) sampler.current.triggerAttack(midiToNote(m));
       }
       return;
     }
     onKeyDown(m);
-    sampler.current?.triggerAttack(midiToNote(m));
+    if (sampler.current?.loaded) sampler.current.triggerAttack(midiToNote(m));
   }, [active, captureMode, onKeyDown, onKeyUp]);
 
   const handleUp = useCallback((m: number) => {
