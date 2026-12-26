@@ -1,7 +1,7 @@
 export type Prefs = {
   theme: "dark" | "light";
   locale: "es-MX" | "en";
-  primaryInstrument: "piano" | "keys";
+  primaryInstrument: "piano" | "keys" | "voice" | "guitar";
   goals: string[];
   level: "beginner" | "intermediate" | "advanced";
   styles: string[];
@@ -53,3 +53,26 @@ export const INSTRUMENTS = [
   { id: "ukulele", label: "Ukelele" },
   { id: "other", label: "Otro" },
 ] as const;
+
+export const PRIMARY_INSTRUMENTS = [
+  { value: "voice", label: "Voz" },
+  { value: "piano", label: "Piano" },
+  { value: "keys", label: "Teclado" },
+  { value: "guitar", label: "Guitarra" },
+];
+
+export const NOTE_NAMES = [
+  { value: "es-MX", label: "Do, Re, Mi" },
+  { value: "en", label: "C, D, E" },
+];
+
+/** What the student chose, in the words of the preferences form. */
+export function describePrefs(pref: Partial<Prefs>) {
+  const label = (options: { value: string; label: string }[], value?: string) => options.find((option) => option.value === value)?.label ?? "Sin elegir";
+  return [
+    { name: "Nombres de las notas", value: label(NOTE_NAMES, pref.locale) },
+    { name: "Instrumento principal", value: label(PRIMARY_INSTRUMENTS, pref.primaryInstrument) },
+    { name: "Objetivos", value: GOALS.filter((goal) => pref.goals?.includes(goal.id)).map((goal) => goal.label).join(", ") || "Sin elegir" },
+    { name: "Meta de práctica", value: pref.practice ? `${pref.practice.minutesPerDay} min, ${pref.practice.daysPerWeek} ${pref.practice.daysPerWeek === 1 ? "día" : "días"} por semana` : "Sin elegir" },
+  ];
+}

@@ -121,8 +121,9 @@ progreso / cola de práctica`
   de fundamentos de solfeo; no reemplaza el catálogo histórico piano-first.
   Puede además crear o editar lecciones y sus bloques ordenados; las prácticas
   vinculadas se validan contra el tema de la lección.
-- Preferencias: nivel, objetivos, estilos, lectura, teoría, tiempo de práctica,
-  instrumentos y equipo (`src/lib/prefs.ts`).
+- Preferencias: nombres de las notas, instrumento principal, objetivos y meta de
+  práctica (`src/lib/prefs.ts`). Sólo los nombres de las notas cambian algo en la
+  plataforma; la pantalla lo dice y no debe prometer una ruta personalizada.
 - Uso sin cuenta: los ejercicios se pueden ejecutar como invitado y sus
   estadísticas se conservan en `localStorage`. El progreso de un perfil
   autenticado sigue siendo responsabilidad de la API; no existe aún un contrato
@@ -160,8 +161,9 @@ react-piano y Tonal. Se usa una fuente Bravura local para música.
   probar con un instrumento real, y sólo `/rhythm` y las dos últimas lecciones de `/guitar` evalúan
   el tiempo de los toques. Sólo las rutas de voz y guitarra evalúan por micrófono; ni ellas ni el
   afinador se han probado con voces o guitarras reales.
-- El chat actual usa Gemini mediante `/api/chat/stream`; no es todavía un tutor
-  conectado al progreso ni una fuente curricular.
+- El chat usa Gemini mediante `/api/chat/stream` (modelo por defecto en ese archivo,
+  `GEMINI_MODEL` lo cambia). Sólo recibe la conversación, nunca perfil ni avance; no
+  es un tutor conectado al progreso ni una fuente curricular.
 - Lecciones, bloques y progreso de lección ya tienen persistencia, contrato
   HTTP, experiencia de estudiante y autoría administrativa. No presentar el
   producto como currículo completo hasta completar y validar una ruta

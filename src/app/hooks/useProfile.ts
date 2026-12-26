@@ -33,7 +33,7 @@ export function useProfile() {
   const updateMutation = useMutation({
     mutationFn: async (input: ProfileInput) => {
       const parsed = ProfileSchema.parse(input);
-      await supabase.auth.updateUser({
+      const { error } = await supabase.auth.updateUser({
         data: {
           username: parsed.username || null,
           display_name: parsed.displayName || null,
@@ -43,6 +43,7 @@ export function useProfile() {
           timezone: parsed.timezone || null,
         },
       });
+      if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["profile"] }),
   });

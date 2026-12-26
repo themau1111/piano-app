@@ -12,7 +12,7 @@ export function GoalsSection({ pref, onChange }: { pref: Prefs; onChange: (p: Pa
   return (
     <Card title="¿Para qué usarás MusicAula?">
       <PillGroup selected={pref.goals} options={GOALS} onToggle={toggle} />
-      <p className="mt-3 text-xs text-white/60">Elige 1–3 objetivos para personalizar tu ruta.</p>
+      <p className="mt-3 text-xs text-white/60">Elige los que quieras.</p>
     </Card>
   );
 }

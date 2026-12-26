@@ -1,55 +1,48 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
+import { useAuth } from "@/lib/auth-store";
+import type { ProfileInput } from "@/lib/schemas/profile";
+import { PageMessage } from "../components/PageMessage";
 import { useProfile } from "../hooks/useProfile";
 import { ProfileForm } from "../components/profile/ProfileForm";
 import { PreferencesSummary } from "../components/profile/PreferencesSummary";
 
 export default function ProfilePage() {
+  const { mode } = useAuth();
   const { data, isLoading, update, updating } = useProfile();
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
-  if (isLoading) return <div className="p-8 text-white/80">Cargando…</div>;
+  if (isLoading || !data) return <PageMessage>Cargando perfil…</PageMessage>;
+
+  async function handleSubmit(values: ProfileInput) {
+    setNotice(null);
+    try {
+      await update(values);
+      setNotice({ ok: true, text: "Guardamos los cambios." });
+    } catch {
+      setNotice({ ok: false, text: "No pudimos guardar los cambios. Inténtalo de nuevo." });
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0b1325] via-[#0d1530] to-[#161b33] text-white">
-      <header className="sticky top-0 z-40 backdrop-blur border-b border-white/10 bg-[#0b1325]/70">
-        <div className="mx-auto max-w-5xl px-4 h-14 flex items-center justify-between">
-          <h1 className="font-semibold">Tu perfil</h1>
-          <Link href="/" className="px-3 py-2 rounded-lg border border-white/15 text-white/80 hover:bg-white/10">
-            Volver
-          </Link>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        {/* Cuenta */}
-        <section className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur p-5 mb-6">
-          <h2 className="text-lg font-semibold mb-4">Cuenta</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <Info label="Email">{data?.email || "—"}</Info>
-            <Info label="Proveedor" className="capitalize">
-              {data?.provider || "—"}
-            </Info>
-          </div>
+    <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 text-white">
+      <h1 className="mb-6 text-3xl font-semibold">Tu perfil</h1>
+      {mode === "guest" ? (
+        <section className="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <h2 className="text-lg font-semibold">Estás practicando sin cuenta</h2>
+          <p className="mt-2 text-sm leading-6 text-white/70">Tu avance se guarda sólo en este dispositivo. Con una cuenta se guarda en tu perfil, y empieza de cero: el avance de invitado no se pasa.</p>
+          <Link href="/login" className="mt-4 inline-flex rounded-2xl bg-cyan-300 px-4 py-2 text-sm font-medium text-slate-950">Iniciar sesión</Link>
         </section>
-
-        {/* Formulario */}
-        <section className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur p-5">
-          <h2 className="text-lg font-semibold mb-4">Perfil público</h2>
-          <ProfileForm defaultValues={data!.profile} onSubmit={(v) => update(v)} saving={updating} />
+      ) : (
+        <section className="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <h2 className="text-lg font-semibold">Tus datos</h2>
+          <p className="mb-5 mt-1 text-sm text-white/70">Entraste con {data.email || "tu cuenta"}.</p>
+          <ProfileForm defaultValues={data.profile} onSubmit={handleSubmit} saving={updating} />
+          {notice && <p role={notice.ok ? "status" : "alert"} className={`mt-4 text-sm ${notice.ok ? "text-emerald-200" : "text-amber-200"}`}>{notice.text}</p>}
         </section>
-
-        {/* Preferencias debajo */}
-        <PreferencesSummary />
-      </main>
-    </div>
-  );
-}
-
-function Info({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
-  return (
-    <div className={className}>
-      <div className="text-white/60">{label}</div>
-      <div className="mt-2 px-3 py-2 rounded-lg bg-white/10 text-white/90">{children}</div>
-    </div>
+      )}
+      <PreferencesSummary />
+    </main>
   );
 }

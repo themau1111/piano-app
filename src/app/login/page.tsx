@@ -8,27 +8,35 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState<"google" | "email" | "redirect" | null>(null);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const didNavigateRef = useRef(false);
 
   async function signInGoogle() {
     setLoading("google");
-    await supabase.auth.signInWithOAuth({
+    setNotice(null);
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: getAuthRedirectUrl() },
     });
-    setLoading(null);
+    // On success the browser is already leaving for Google.
+    if (error) {
+      setNotice({ ok: false, text: "No pudimos abrir Google. Inténtalo de nuevo." });
+      setLoading(null);
+    }
   }
 
   async function signInEmail(e: React.FormEvent) {
     e.preventDefault();
     setLoading("email");
+    setNotice(null);
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: { emailRedirectTo: getAuthRedirectUrl() },
     });
     setLoading(null);
-    if (error) alert(error.message);
-    else alert("Te enviamos un enlace de acceso a tu correo.");
+    setNotice(error
+      ? { ok: false, text: "No pudimos enviar el enlace. Revisa el correo y espera un minuto antes de volver a intentarlo." }
+      : { ok: true, text: `Enviamos un enlace de acceso a ${email}. Ábrelo en este dispositivo.` });
   }
 
   async function continueAfterAuth() {
@@ -64,7 +72,7 @@ export default function LoginPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0b1325] via-[#0d1530] to-[#161b33] flex items-center justify-center px-4 py-10">
+    <main className="min-h-[calc(100vh-3.5rem)] bg-gradient-to-br from-[#0b1325] via-[#0d1530] to-[#161b33] flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         {/* Card */}
         <div className="rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl overflow-hidden">
@@ -88,7 +96,7 @@ export default function LoginPage() {
             {/* Separator */}
             <div className="relative my-6">
               <div className="border-t border-white/10" />
-              <span className="absolute inset-0 -top-3 mx-auto px-3 bg-transparent text-md text-white/50 w-fit">o</span>
+              <span className="absolute inset-0 -top-3 mx-auto px-3 bg-transparent text-white/65 w-fit">o</span>
             </div>
 
             {/* Email + magic link */}
@@ -114,18 +122,20 @@ export default function LoginPage() {
               </button>
             </form>
 
+            {notice && <p role={notice.ok ? "status" : "alert"} className={`mt-4 text-sm leading-6 ${notice.ok ? "text-emerald-200" : "text-amber-200"}`}>{notice.text}</p>}
+
             {/* Guest */}
             <div className="mt-6 text-center">
               <button onClick={() => router.replace("/")} className="text-sm text-white/80 hover:text-white underline-offset-4 hover:underline">
                 Seguir como invitado
               </button>
               {/* Footnote */}
-              <p className="mt-4 text-center text-xs text-white/60">Si sigues como invitado guardaremos tu progreso localmente y podrás migrarlo más adelante.</p>
+              <p className="mt-4 text-center text-xs text-white/60">Como invitado, tu avance se guarda sólo en este dispositivo y por ahora no se puede pasar a una cuenta.</p>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

@@ -17,7 +17,6 @@ import type {
   ExerciseDetail,
   ExerciseRunSnapshot,
 } from "@/lib/exercises/contracts";
-import type { Prefs } from "@/lib/prefs";
 import { cn } from "@/lib/cn";
 import { Button } from "../ui/Button";
 import { SimplePiano } from "../SimplePiano";
@@ -26,6 +25,7 @@ import { writeLocalStats } from "@/lib/progress-local";
 import { useAuth } from "@/lib/auth-store";
 import { useKeyboardPreferences } from "@/app/hooks/useKeyboardPreferences";
 import { KeyboardControls } from "@/app/components/keyboard/KeyboardControls";
+import { KeyboardScroller } from "@/app/components/keyboard/KeyboardScroller";
 import { displayExerciseTitle } from "@/lib/exercises/display";
 import { earTypeTitles, formatProgression, isEarTypeConfig, scaleTypeNames, soundTypeName, typeOptionLabel } from "@/lib/exercises/sound-types";
 import { useNotationLocale } from "@/app/hooks/useNotationLocale";
@@ -80,13 +80,37 @@ function practiceConfigurationSummary(kind: ExerciseDetail["kind"], config: Reco
   }
 }
 
+/** Four beats, one of them empty: the student reads it before answering. */
+function PulsePattern({ options, silencePosition }: { options: number[]; silencePosition: number }) {
+  return (
+    <div role="list" aria-label="Patrón de cuatro pulsos" className="flex gap-3">
+      {options.map((position) => {
+        const silent = position === silencePosition;
+        return (
+          <div key={position} role="listitem" className="text-center">
+            <span
+              role="img"
+              aria-label={`Pulso ${position}: ${silent ? "vacío" : "suena"}`}
+              className={cn(
+                "flex h-14 w-14 items-center justify-center rounded-full border-2 text-2xl",
+                silent ? "border-dashed border-white/50" : "border-cyan-200/60 bg-cyan-300/20 text-cyan-50"
+              )}
+            >
+              {silent ? "" : "♩"}
+            </span>
+            <span aria-hidden="true" className="mt-1 block text-xs text-white/65">{position}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function ExerciseRunner({
   exercise,
-  preferences,
   practice,
 }: {
   exercise: ExerciseDetail;
-  preferences: Prefs | null;
   practice?: { locale: "es" | "en"; questionLimit?: number; secondsPerQuestion?: number; config?: Record<string, unknown> };
 }) {
   const { mode } = useAuth();
@@ -96,6 +120,7 @@ export function ExerciseRunner({
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [audioError, setAudioError] = useState(false);
+  const [sendError, setSendError] = useState(false);
   const [audioPlayed, setAudioPlayed] = useState(false);
   const [working, setWorking] = useState(false);
   const [active, setActive] = useState<Set<number>>(new Set());
@@ -191,6 +216,20 @@ export function ExerciseRunner({
     }
   }, [playEvents]);
 
+  const clearAnswer = useCallback(() => {
+    setSelected(new Set());
+    setActive(new Set());
+    setIntervalChoice("");
+    setDirectionChoice("");
+    setPulseChoice(null);
+    setTypeChoice("");
+    setBeatCountChoice(null);
+    setShowRhythmGuide(false);
+    setChordName("");
+    setInversion("");
+    setSendError(false);
+  }, []);
+
   const hydrateRun = useCallback(async () => {
     setLoading(true);
     setLoadError(false);
@@ -198,18 +237,11 @@ export function ExerciseRunner({
     try {
       const storedRunId = !practice && typeof window !== "undefined" ? localStorage.getItem(storageKey) : null;
       if (storedRunId) {
-        const existing = await getExerciseRun(storedRunId);
-        if (existing.exercise.id === exercise.id) {
+        // A run kept in this device may no longer exist: start a new one instead.
+        const existing = await getExerciseRun(storedRunId).catch(() => null);
+        if (existing?.exercise.id === exercise.id) {
           setRun(existing);
-          setSelected(new Set());
-          setIntervalChoice("");
-          setDirectionChoice("");
-          setPulseChoice(null);
-          setTypeChoice("");
-          setBeatCountChoice(null);
-          setShowRhythmGuide(false);
-          setChordName("");
-          setInversion("");
+          clearAnswer();
           autoReplay(existing);
           return;
         }
@@ -224,22 +256,14 @@ export function ExerciseRunner({
         localStorage.setItem(storageKey, started.runId);
       }
       setRun(started);
-      setSelected(new Set());
-      setIntervalChoice("");
-      setDirectionChoice("");
-      setPulseChoice(null);
-      setTypeChoice("");
-      setBeatCountChoice(null);
-      setShowRhythmGuide(false);
-      setChordName("");
-      setInversion("");
+      clearAnswer();
       autoReplay(started);
     } catch {
       setLoadError(true);
     } finally {
       setLoading(false);
     }
-  }, [exercise.id, autoReplay, storageKey, practice]);
+  }, [exercise.id, autoReplay, clearAnswer, storageKey, practice]);
 
   useEffect(() => {
     void hydrateRun();
@@ -287,12 +311,15 @@ export function ExerciseRunner({
   async function submitAnswer(answer: ExerciseAttemptAnswer) {
     if (!run) return;
     setWorking(true);
+    setSendError(false);
     try {
       const res = await attemptExerciseRun(run.runId, answer);
       setRun(res.run);
       if (mode === "guest") {
         writeLocalStats(exercise.id, res.run.feedback?.correct ?? res.ok, practice ? undefined : exercise.config.mastery);
       }
+    } catch {
+      setSendError(true);
     } finally {
       setWorking(false);
     }
@@ -321,6 +348,7 @@ export function ExerciseRunner({
   async function handleReveal() {
     if (!run) return;
     setWorking(true);
+    setSendError(false);
     try {
       const res = await revealExerciseRun(run.runId);
       setRun(res.run);
@@ -329,6 +357,8 @@ export function ExerciseRunner({
         setSelected(notes);
         setActive(notes);
       }
+    } catch {
+      setSendError(true);
     } finally {
       setWorking(false);
     }
@@ -341,13 +371,7 @@ export function ExerciseRunner({
         await Tone.start();
         const next = await nextPracticeSessionRun(sessionId);
         setRun(next);
-        setSelected(new Set());
-        setActive(new Set());
-        setIntervalChoice("");
-        setDirectionChoice("");
-        setPulseChoice(null);
-        setTypeChoice("");
-        setBeatCountChoice(null);
+        clearAnswer();
         autoReplay(next);
       } catch {
         setLoadError(true);
@@ -467,43 +491,44 @@ export function ExerciseRunner({
 
   const practiceFinished = Boolean(practice && practice.questionLimit && completedExercises >= practice.questionLimit && run.status !== "active");
   if (practiceFinished) {
-    return <section className="mx-auto max-w-2xl rounded-3xl border border-cyan-200/20 bg-[linear-gradient(180deg,rgba(16,27,51,0.95),rgba(7,13,26,0.95))] p-7 text-white"><p className="text-xs uppercase tracking-[.2em] text-cyan-200/70">Sesión terminada</p><h2 className="mt-2 text-3xl font-semibold">Terminaste tus {completedExercises} ejercicios.</h2><p className="mt-3 text-white/70">Respuestas correctas: {correctExercises} de {completedExercises}. Puedes seguir practicando con otra configuración.</p><div className="mt-6 flex flex-wrap gap-3"><Button onClick={() => window.location.assign("/practice")}>Volver a ejercicios</Button><Button variant="outline" onClick={() => window.location.reload()}>Repetir configuración</Button></div></section>;
+    return <section className="mx-auto max-w-2xl rounded-3xl border border-cyan-200/20 bg-[linear-gradient(180deg,rgba(16,27,51,0.95),rgba(7,13,26,0.95))] p-7 text-white"><p className="text-xs uppercase tracking-[.2em] text-cyan-200/70">Sesión terminada</p><h1 className="mt-2 text-3xl font-semibold">Terminaste tus {completedExercises} ejercicios.</h1><p className="mt-3 text-white/70">Respuestas correctas: {correctExercises} de {completedExercises}. Puedes seguir practicando con otra configuración.</p><div className="mt-6 flex flex-wrap gap-3"><Button onClick={() => window.location.assign("/practice")}>Volver a ejercicios</Button><Button variant="outline" onClick={() => window.location.reload()}>Repetir configuración</Button></div></section>;
   }
 
   return (
     <section className="space-y-5 rounded-3xl border border-white/10 bg-[linear-gradient(180deg,rgba(16,27,51,0.95),rgba(7,13,26,0.95))] p-5 text-white shadow-2xl">
-      {audioError && <p role="alert" className="text-sm text-amber-200">No se pudo iniciar el audio. Toca Reproducir para habilitarlo y vuelve a intentarlo.</p>}
+      {audioError && <p role="alert" className="text-sm text-amber-200">No se pudo iniciar el audio. Toca «Reproducir» para volver a intentarlo.</p>}
       <header className={cn("grid gap-3", isKeyboardNote ? "sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center" : "sm:flex sm:items-start sm:justify-between")}>
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-cyan-300/70">{practice ? "Práctica libre" : "Reto guiado"}</p>
-          <h2 className="text-2xl font-semibold">{(isEarType && earTypeTitles[run.exercise.kind]) || displayExerciseTitle(run.exercise.kind, run.exercise.title)}</h2>
+          <h1 className="text-2xl font-semibold">{(isEarType && earTypeTitles[run.exercise.kind]) || displayExerciseTitle(run.exercise.kind, run.exercise.title)}</h1>
           {!isKeyboardNote && <p className="mt-2 text-sm text-white/70">{formatPromptText(run.prompt.text, locale, requiresChordName)}</p>}
-          <p className="mt-1 text-xs text-white/50">
-            {practice ? practiceConfigurationSummary(run.exercise.kind, practice.config, locale) : `${preferences?.practice?.minutesPerDay ?? 20} min diarios · ${mode === "guest" ? "progreso guardado en este dispositivo" : "progreso guardado en tu perfil"}`}
+          <p className="mt-1 text-xs text-white/65">
+            {practice ? practiceConfigurationSummary(run.exercise.kind, practice.config, locale) : mode === "guest" ? "Tu avance se guarda en este dispositivo." : "Tu avance se guarda en tu perfil."}
           </p>
         </div>
-        {keyboardTargetLabel && <div className="text-center" aria-label={`Nota solicitada: ${keyboardTargetLabel}`}><p className="text-xs uppercase tracking-[0.16em] text-cyan-100/70">Nota solicitada</p><p className="mt-1 text-5xl font-semibold leading-none text-cyan-50">{keyboardTargetLabel}</p></div>}
+        {keyboardTargetLabel && <div className="text-center"><p className="text-xs uppercase tracking-[0.16em] text-cyan-100/70">Nota solicitada</p><p className="mt-1 text-5xl font-semibold leading-none text-cyan-50">{keyboardTargetLabel}</p></div>}
         <div className={cn("flex flex-wrap gap-3", isKeyboardNote && "sm:justify-self-end")}>
           {secondsLeft != null && <div className="rounded-2xl border border-amber-200/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-50">{secondsLeft}s por responder</div>}
           {practice?.questionLimit && <div className="space-y-1 rounded-2xl border border-cyan-200/25 bg-cyan-300/10 px-4 py-3 text-sm text-cyan-50"><div>Ejercicio {Math.min(completedExercises + 1, practice.questionLimit)} de {practice.questionLimit}</div><div className="text-xs text-cyan-50/75">Intentos restantes: {attemptsLabel}</div></div>}
         </div>
       </header>
 
-      <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-        <p className="mb-3 text-sm text-white/70">{run.presentation.instructions}</p>
+      <div className="space-y-3 rounded-2xl border border-white/10 bg-black/20 p-4">
+        <p className="text-sm text-white/80">{run.presentation.instructions}</p>
         {promptStaffNotes?.length ? (
           <StaffPrompt notes={directionalStaffNotes ?? promptStaffNotes} clef={run.presentation.clef ?? "treble"} separateNotes={run.prompt.kind === "ear_interval" || run.prompt.kind === "melodic_direction" || run.prompt.kind === "scale_construction" || isMelody} variant={run.feedback && !isMelody ? (run.feedback.correct || run.status === "revealed" || isChord || isEarType ? "selected" : "incorrect") : "default"} onPlay={(notes) => { void playEvents(notes.map((note, index) => ({ midi: note.midi, atMs: index * 550, durationMs: 500 }))).catch(() => setAudioError(true)); }} />
         ) : showSelectionOnStaff && !staffHidden && displayedStaffNotes.length ? (
           <StaffPrompt notes={displayedStaffNotes} clef="treble" separateNotes={run.prompt.kind === "scale_construction"} variant={run.prompt.kind === "scale_construction" ? "default" : !run.feedback ? "default" : run.feedback && !run.feedback.correct ? "incorrect" : "selected"} onPlay={(notes) => { void playEvents(notes.map((note) => ({ midi: note.midi, atMs: 0, durationMs: 900 }))).catch(() => setAudioError(true)); }} />
         ) : null}
+        {run.prompt.kind === "rhythm_pulse" && <PulsePattern options={run.prompt.options} silencePosition={run.prompt.silencePosition} />}
       </div>
 
       {hasRhythmPrompt && (
-        <aside className="space-y-3 rounded-2xl border border-cyan-200/20 bg-cyan-300/5 p-4" aria-label="Metrónomo visual opcional">
+        <aside className="space-y-3 rounded-2xl border border-cyan-200/20 bg-cyan-300/5 p-4" aria-label="Metrónomo opcional">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-medium text-cyan-50">Metrónomo visual</p>
-              <p className="text-sm text-white/65">Úsalo para acompañar la lectura. No evalúa tu tempo ni tu interpretación.</p>
+              <p className="font-medium text-cyan-50">Metrónomo opcional</p>
+              <p className="text-sm text-white/65">Suena y se ilumina en cada pulso. No evalúa tu tempo ni tu interpretación.</p>
             </div>
             <Button
               type="button"
@@ -527,10 +552,10 @@ export function ExerciseRunner({
               value={metronomeTempo}
               onChange={(event) => setMetronomeTempo(Number(event.target.value))}
               className="accent-cyan-300"
-              aria-label="Tempo del metrónomo visual"
+              aria-label="Tempo del metrónomo"
             />
           </label>
-          <div className="flex gap-2" aria-label={`Pulso visual: tiempo ${metronomeBeat} de 4`}>
+          <div className="flex gap-2" role="img" aria-label={`Pulso visual: tiempo ${metronomeBeat} de 4`}>
             {[1, 2, 3, 4].map((beat) => (
               <span
                 key={beat}
@@ -554,7 +579,7 @@ export function ExerciseRunner({
               type="button"
               onClick={() => {
                 setIntervalChoice(option);
-                submitAnswer({ interval: option });
+                void submitAnswer({ interval: option });
               }}
               disabled={working || !isRunActive}
               className={cn(
@@ -578,7 +603,7 @@ export function ExerciseRunner({
                 type="button"
                 onClick={() => {
                   setDirectionChoice(option);
-                  submitAnswer({ direction: option });
+                  void submitAnswer({ direction: option });
                 }}
                 disabled={working || !isRunActive}
                 className={cn(
@@ -620,22 +645,22 @@ export function ExerciseRunner({
 
       {run.input.mode === "rhythm-options" && (
         <div className="space-y-3">
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {run.input.options.map((position) => (
               <button key={position} type="button" onClick={() => { setPulseChoice(position); submitAnswer({ pulsePosition: position }); }} disabled={working || !isRunActive} className={cn("rounded-xl border px-3 py-2 text-sm", pulseChoice === position ? "border-cyan-300 bg-cyan-300/10 text-cyan-100" : "border-white/10 bg-white/5 hover:bg-white/10")}>Pulso {position}</button>
             ))}
           </div>
-          <p className="text-sm text-white/65">Elige la posición del silencio. Esta actividad reconoce el patrón visual; no mide tu tempo.</p>
+          <p className="text-sm text-white/65">Elige el pulso donde no suena nada. Esta actividad no mide tu tempo.</p>
         </div>
       )}
 
       {run.input.mode === "rhythm-count-options" && run.prompt.kind === "rhythm_count" && (
         <div className="space-y-3">
-          <div className="flex flex-wrap gap-3" aria-label="Patrón rítmico escrito">
+          <div role="list" className="flex flex-wrap gap-3" aria-label="Patrón rítmico escrito">
             {run.prompt.symbols.map((symbol, index) => {
               const label = symbol === "half" ? "blanca, dos pulsos" : symbol === "whole" ? "redonda, cuatro pulsos" : symbol === "rest-quarter" ? "silencio de negra, un pulso" : symbol === "eighths" ? "dos corcheas, un pulso" : "negra, un pulso";
               const glyph = symbol === "half" ? "𝅗𝅥" : symbol === "whole" ? "𝅝" : symbol === "rest-quarter" ? "𝄽" : symbol === "eighths" ? "♫" : "♩";
-              return <span key={`${symbol}-${index}`} aria-label={label} className="flex h-14 min-w-12 items-center justify-center rounded-xl border border-cyan-200/40 bg-cyan-300/10 px-3 text-3xl text-cyan-50">{glyph}</span>;
+              return <div role="listitem" key={`${symbol}-${index}`} className="flex h-14 min-w-12 items-center justify-center rounded-xl border border-cyan-200/40 bg-cyan-300/10 px-3 text-3xl text-cyan-50"><span role="img" aria-label={label}>{glyph}</span></div>;
             })}
           </div>
           <Button
@@ -673,9 +698,9 @@ export function ExerciseRunner({
             <button type="button" onClick={() => setShowKeyboardControls((shown) => !shown)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 text-xl hover:bg-white/10" aria-label="Opciones de teclado">⚙</button>
           </div>
           {showKeyboardControls && <KeyboardControls preferences={keyboardPreferences} onChange={updateKeyboardPreferences} />}
-          <div className="h-44 w-full sm:h-52">
+          <KeyboardScroller range={keyboardRange} className="h-44 sm:h-52">
             <SimplePiano active={active} selected={selected} onKeyDown={onPianoDown} onKeyUp={onPianoUp} range={keyboardRange} showLabels={isKeyboardNote ? false : keyboardPreferences.showLabels} />
-          </div>
+          </KeyboardScroller>
         </div>
       )}
 
@@ -701,18 +726,20 @@ export function ExerciseRunner({
                 className="h-11 w-full rounded-2xl border border-white/10 bg-white/5 px-3 outline-none focus:ring-2 focus:ring-cyan-300/40"
               >
                 <option value="">Selecciona…</option>
-                <option value="0">Root</option>
-                <option value="1">1st</option>
-                <option value="2">2nd</option>
-                <option value="3">3rd</option>
+                <option value="0">Fundamental</option>
+                <option value="1">1.ª inversión</option>
+                <option value="2">2.ª inversión</option>
+                <option value="3">3.ª inversión</option>
               </select>
             </label>
           )}
         </div>
       )}
 
+      {sendError && <p role="alert" className="text-sm text-amber-200">No pudimos enviar tu respuesta. Revisa tu conexión y vuelve a intentarlo.</p>}
       {run.feedback && (
         <div
+          role="status"
           className={cn(
             "rounded-2xl border px-4 py-3 text-sm",
             run.feedback.correct ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-100" : "border-amber-400/30 bg-amber-500/10 text-amber-50"
@@ -727,7 +754,7 @@ export function ExerciseRunner({
       <div className="flex flex-wrap gap-3">
         {(run.presentation.allowReplay || (run.presentation.autoReplay && !audioPlayed && Boolean(run.presentation.playback?.length))) && (
           <Button variant="outline" onClick={handleReplay} disabled={working}>
-            {audioPlayed ? "Reproducir" : "Escuchar ejercicio"}
+            Reproducir
           </Button>
         )}
         {(run.input.mode === "single-piano" || run.input.mode === "multi-piano" || run.input.mode === "chord-builder") && (

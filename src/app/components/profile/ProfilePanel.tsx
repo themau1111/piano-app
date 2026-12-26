@@ -6,7 +6,7 @@ import { Avatar } from "../ui/Avatar";
 import { useQuery } from "@tanstack/react-query";
 import { getMyPreferences, getMyProgress } from "../../../lib/api/api";
 import { useCurrentUser } from "@/app/hooks/useCurrentUser";
-import type { Prefs } from "@/lib/prefs";
+import { describePrefs, type Prefs } from "@/lib/prefs";
 
 export function ProfilePanel({ open, onClose, onSignOut }: { open: boolean; onClose: () => void; onSignOut: () => void }) {
   const { data: user } = useCurrentUser();
@@ -18,7 +18,7 @@ export function ProfilePanel({ open, onClose, onSignOut }: { open: boolean; onCl
   const { data: progress } = useQuery({ queryKey: ["profile-progress", open], queryFn: getMyProgress, enabled: open });
   const profilePrefs = useMemo(() => {
     if (!prefs) return null;
-    return prefs as Partial<Prefs> & { instrument?: string };
+    return prefs as Partial<Prefs>;
   }, [prefs]);
 
   return (
@@ -63,10 +63,10 @@ export function ProfilePanel({ open, onClose, onSignOut }: { open: boolean; onCl
                 <div className="p-5 space-y-6">
                   <nav className="space-y-2">
                     <Link href="/profile" className="block rounded-lg px-3 py-2 hover:bg-white/10" onClick={onClose}>
-                      Ver/editar perfil
+                      Tu perfil
                     </Link>
                     <Link href="/preferences" className="block rounded-lg px-3 py-2 hover:bg-white/10" onClick={onClose}>
-                      Editar preferencias
+                      Preferencias
                     </Link>
                   </nav>
 
@@ -83,11 +83,7 @@ export function ProfilePanel({ open, onClose, onSignOut }: { open: boolean; onCl
                     <h3 className="text-sm font-medium mb-3 text-white/80">Resumen de preferencias</h3>
                     {profilePrefs ? (
                       <ul className="space-y-2 text-sm">
-                        <Li label="Tema" value={profilePrefs.theme ?? "—"} />
-                        <Li label="Idioma" value={profilePrefs.locale ?? "—"} />
-                        <Li label="Instrumento" value={profilePrefs.primaryInstrument ?? profilePrefs.instrument ?? "—"} />
-                        <Li label="Nivel" value={profilePrefs.level ?? "—"} />
-                        <Li label="Objetivos" value={(profilePrefs.goals ?? []).join(" · ") || "—"} />
+                        {describePrefs(profilePrefs).map(({ name, value }) => <Li key={name} label={name} value={value} />)}
                       </ul>
                     ) : (
                       <p className="text-sm text-white/60">Aún no has configurado preferencias.</p>
@@ -116,12 +112,12 @@ export function ProfilePanel({ open, onClose, onSignOut }: { open: boolean; onCl
 function Li({ label, value }: { label: string; value: string }) {
   return (
     <li className="flex items-center justify-between gap-3">
-      <span className="text-white/60">{label}</span>
-      <span className="text-white/90 truncate">{value}</span>
+      <span className="shrink-0 text-white/65">{label}</span>
+      <span className="text-right text-white/90">{value}</span>
     </li>
   );
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-lg bg-white/5 p-2"><div className="text-base font-semibold text-cyan-100">{value}</div><div className="mt-1 text-white/55">{label}</div></div>;
+  return <div className="rounded-lg bg-white/5 p-2"><div className="text-base font-semibold text-cyan-100">{value}</div><div className="mt-1 text-white/65">{label}</div></div>;
 }

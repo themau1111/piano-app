@@ -7,8 +7,8 @@ import { ChatFab } from "./chat/ChatFab";
 import { TypingProvider } from "@/context/TypingContext";
 
 export const metadata: Metadata = {
-  title: "MusicAula",
-  description: "Aprende piano y teoría musical a tu ritmo.",
+  title: { default: "MusicAula", template: "%s · MusicAula" },
+  description: "Aprende a leer, escuchar y tocar música a tu ritmo. Solfeo, ritmo y rutas de voz, piano y guitarra.",
   icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
 };
 

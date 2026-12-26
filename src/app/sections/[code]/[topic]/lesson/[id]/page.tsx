@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { use, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { PageMessage } from "@/app/components/PageMessage";
+import { usePageTitle } from "@/app/hooks/usePageTitle";
 import { evaluateLessonProgress, fetchLessonById } from "@/lib/api/api";
 import { useAuth } from "@/lib/auth-store";
 import type { LessonBlock, LessonDetail } from "@/lib/exercises/contracts";
@@ -32,8 +34,8 @@ export default function LessonPage({
     queryFn: () => fetchLessonById(id),
   });
 
-  if (isLoading) return <main className="p-8 text-white/70">Cargando lección…</main>;
-  if (error || !lesson) return <main className="p-8 text-white/70">Lección no encontrada.</main>;
+  if (isLoading) return <PageMessage>Cargando lección…</PageMessage>;
+  if (error || !lesson) return <PageMessage back={{ href: `/sections/${code}/${topic}`, label: "Volver al tema" }}>No pudimos cargar esta lección.</PageMessage>;
 
   return <LessonContent code={code} topic={topic} lesson={lesson} mode={mode} />;
 }
@@ -50,6 +52,7 @@ function LessonContent({
   mode: "guest" | "auth";
 }) {
   const progress = useMutation({ mutationFn: () => evaluateLessonProgress(lesson.id) });
+  usePageTitle(lesson.title);
   const missing = progress.data?.state.missing ?? [];
 
   useEffect(() => {
@@ -57,8 +60,8 @@ function LessonContent({
   }, [code, topic, lesson.id, lesson.title]);
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 text-white">
-      <Link href={`/sections/${code}/${topic}`} className="text-sm text-cyan-200 hover:text-cyan-100">
+    <main className="mx-auto max-w-3xl px-4 pb-24 pt-10 text-white">
+      <Link href={`/sections/${code}/${topic}`} className="inline-flex min-h-6 items-center text-sm text-cyan-200 hover:text-cyan-100">
         ← Volver al tema
       </Link>
       <header className="mt-5 rounded-[28px] border border-white/10 bg-white/5 p-6">
@@ -71,7 +74,7 @@ function LessonContent({
       <section className="mt-6 space-y-4">
         {lesson.blocks.map((block) => (
           <article key={block.id} className="rounded-[24px] border border-white/10 bg-white/5 p-5">
-            <p className="text-xs uppercase tracking-[0.18em] text-white/45">{blockLabels[block.kind] ?? "Lección"}</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-white/65">{blockLabels[block.kind] ?? "Lección"}</p>
             {contentText(block.content, "title") && <h2 className="mt-2 text-xl font-medium">{contentText(block.content, "title")}</h2>}
             {contentText(block.content, "body") && <p className="mt-2 whitespace-pre-line leading-7 text-white/75">{contentText(block.content, "body")}</p>}
             {block.exercise && (
@@ -84,15 +87,15 @@ function LessonContent({
             )}
           </article>
         ))}
-        {!lesson.blocks.length && <p className="text-white/65">Esta lección aún no tiene bloques publicados.</p>}
+        {!lesson.blocks.length && <p className="text-white/65">Esta lección todavía no tiene contenido publicado.</p>}
       </section>
 
       <section className="mt-6 rounded-[24px] border border-white/10 bg-white/5 p-5">
         <h2 className="text-xl font-medium">Revisar avance</h2>
         <p className="mt-2 text-sm leading-6 text-white/70">
           {mode === "auth"
-            ? "Comprobamos intentos, precisión y racha de la práctica vinculada."
-            : "Inicia sesión para guardar y comprobar el avance de esta lección en tu perfil."}
+            ? "Revisamos cuántas veces practicaste, cuánto acertaste y tus aciertos seguidos."
+            : <><Link href="/login" className="text-cyan-200 underline underline-offset-4 hover:text-cyan-100">Inicia sesión</Link> para guardar y comprobar el avance de esta lección en tu perfil.</>}
         </p>
         {mode === "auth" && (
           <button
@@ -106,7 +109,7 @@ function LessonContent({
         )}
         {progress.data && (
           <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-3 text-sm text-white/80">
-            {progress.data.completed ? "Lección completada: tu evidencia cumple el criterio declarado." : "Aún no se completa:"}
+            {progress.data.completed ? "Lección completada. Ya puedes seguir con la siguiente." : "Todavía falta un poco:"}
             {!!missing.length && <ul className="mt-2 list-disc space-y-1 pl-5">{missing.map((item) => <li key={item}>{item}</li>)}</ul>}
           </div>
         )}

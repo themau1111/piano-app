@@ -4,6 +4,8 @@ import Link from "next/link";
 import { use, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { TopicStateBadge } from "@/app/components/TopicStateBadge";
+import { PageMessage } from "@/app/components/PageMessage";
+import { usePageTitle } from "@/app/hooks/usePageTitle";
 import { useExerciseProgress } from "@/app/hooks/useExerciseProgress";
 import { fetchExercisesByTopicId, fetchLessonsByTopicId, fetchTopicsBySectionCode } from "@/lib/api/api";
 import { topicState } from "@/lib/learning-state";
@@ -17,6 +19,8 @@ export default function TopicPage({ params }: { params: Promise<{ code: string; 
   });
 
   const topic = useMemo(() => topics?.find((item) => item.code === topicCode), [topics, topicCode]);
+
+  usePageTitle(topic?.title);
 
   const { data: progress } = useExerciseProgress();
   const state = topic && progress ? topicState(topic, progress) : null;
@@ -32,14 +36,14 @@ export default function TopicPage({ params }: { params: Promise<{ code: string; 
     queryFn: () => fetchLessonsByTopicId(topic!.id),
   });
 
-  if (topicsLoading) return <main className="p-8 text-white/70">Cargando tema…</main>;
-  if (topicsError) return <main className="p-8 text-white/70">No pudimos cargar este tema. Inténtalo de nuevo.</main>;
-  if (!topic) return <main className="p-8 text-white/70">Tema no encontrado.</main>;
+  if (topicsLoading) return <PageMessage>Cargando tema…</PageMessage>;
+  if (topicsError) return <PageMessage back={{ href: `/sections/${code}`, label: "Volver a la ruta" }}>No pudimos cargar este tema. Inténtalo de nuevo.</PageMessage>;
+  if (!topic) return <PageMessage back={{ href: `/sections/${code}`, label: "Volver a la ruta" }}>No encontramos este tema.</PageMessage>;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 text-white">
+    <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 text-white">
       <div className="rounded-[28px] border border-white/10 bg-white/5 p-6">
-        <Link href={`/sections/${code}`} className="text-sm text-cyan-200 hover:text-cyan-100">← Volver a la ruta</Link>
+        <Link href={`/sections/${code}`} className="inline-flex min-h-6 items-center text-sm text-cyan-200 hover:text-cyan-100">← Volver a la ruta</Link>
         <h1 className="mt-3 text-3xl font-semibold">{topic.title}</h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-white/70">{topic.description}</p>
         {state && <div className="mt-4"><TopicStateBadge state={state} /></div>}
