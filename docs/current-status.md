@@ -4,8 +4,8 @@ Actualizado: 26 de diciembre de 2026 (UTC).
 
 ## Pulido antes de la revisión docente — 26 de diciembre
 
-- Se recorrieron las 104 pantallas en computadora y a 390 px con axe-core. En la rama
-  de trabajo, sin publicar hasta tener permiso.
+- Se recorrieron las 104 pantallas en computadora y a 390 px con axe-core. Publicado
+  el 26 de diciembre, con permiso.
 - `rhythm_pulse` vuelve a dibujar los cuatro pulsos: se había quitado en `16baa85` y
   el ejercicio sólo se podía adivinar.
 - El chat no contestaba: Google retiró `gemini-2.0-flash` y, además, la dirección era
