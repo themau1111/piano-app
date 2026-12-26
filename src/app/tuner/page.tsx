@@ -33,9 +33,15 @@ function describeTarget(cents: number) {
 export default function TunerPage() {
   const { locale } = useNotationLocale();
   const [targetClass, setTargetClass] = useState<number | null>(null);
+  const lastTargetClass = useRef(0);
   const [octave, setOctave] = useState(4);
   const targetMidi = targetClass === null ? null : (octave + 1) * 12 + targetClass;
   const { status, error, heardNoteInSilence, achieved, snapshot, start, stop, playReference, measureNoise } = useVoiceTuner(targetMidi);
+
+  function practise(pitchClass: number) {
+    lastTargetClass.current = pitchClass;
+    setTargetClass(pitchClass);
+  }
 
   const noteName = (midi: number) => formatNote(Note.fromMidiSharps(midi), locale);
   const className = (midi: number) => noteName(midi).replace(/-?\d+$/, "");
@@ -65,8 +71,8 @@ export default function TunerPage() {
     return () => window.clearTimeout(timer);
   }, [spoken]);
 
-  let hint = "Canta una nota larga, por ejemplo «aaa».";
-  if (status === "idle") hint = "Pulsa «Iniciar afinador» y canta.";
+  let hint = targetMidi === null ? "Canta lo que quieras: aquí verás la nota que das." : `Canta ${className(targetMidi)} y sostenla.`;
+  if (status === "idle") hint = targetMidi === null ? "Pulsa «Iniciar afinador» y canta lo que quieras." : `Pulsa «Iniciar afinador» y canta ${className(targetMidi)}.`;
   if (status === "requesting") hint = "Permite el uso del micrófono en tu navegador.";
   if (status === "calibrating") hint = "Guarda silencio un momento: estoy midiendo el ruido de fondo.";
   if (status === "listening" && snapshot.unclearMs > 3000) hint = "Oigo sonido, pero ninguna nota clara. Acércate al micrófono o vuelve a medir el ruido.";
@@ -76,20 +82,29 @@ export default function TunerPage() {
       <h1 className="text-3xl font-semibold">Afinador de voz</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">Canta y mira qué nota estás dando. El sonido se analiza en tu dispositivo: no se graba ni se envía.</p>
 
-      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <section aria-label="Lectura" className="rounded-[24px] border border-white/10 bg-[#0a1424] p-5 sm:p-7">
-          <div className="flex min-h-[10.5rem] flex-col items-center justify-center text-center">
+      <div role="group" aria-label="Modo del afinador" className="mt-4 grid max-w-sm grid-cols-2 gap-2">
+        <button type="button" aria-pressed={targetClass === null} onClick={() => setTargetClass(null)} className={cn(choice, "min-h-11", targetClass === null ? chosen : unchosen)}>Libre</button>
+        <button type="button" aria-pressed={targetClass !== null} onClick={() => practise(targetClass ?? lastTargetClass.current)} className={cn(choice, "min-h-11", targetClass !== null ? chosen : unchosen)}>Practicar una nota</button>
+      </div>
+
+      {/* On a phone the reading sticks to the top, so it stays visible while choosing and holding a note. */}
+      <div className="mt-5 flex flex-col gap-4 lg:mt-6 lg:grid lg:grid-cols-[1.5fr_1fr] lg:items-start lg:gap-5">
+        <div className="contents lg:block lg:space-y-5">
+        <section aria-label="Lectura" className={cn("z-20 rounded-[24px] border border-white/10 bg-[#0a1424] p-4 sm:p-7", isOn && "shadow-xl shadow-black/40 [@media(min-height:500px)]:sticky [@media(min-height:500px)]:top-16 lg:!static lg:shadow-none")}>
+          <div className="flex min-h-[4.5rem] flex-col justify-center sm:min-h-[10.5rem] sm:items-center sm:text-center">
             {reading ? (
-              <div className={cn("transition-opacity", !isLive && "opacity-50")}>
-                <p className={cn("text-7xl font-semibold tracking-tight sm:text-8xl", inTune ? "text-emerald-300" : "text-white")}>{noteName(reading.midi)}</p>
-                <p className="mt-3 text-lg">{verdict}</p>
-                <p className="mt-1 text-sm tabular-nums text-white/60">{reading.frequency.toFixed(1)} Hz</p>
+              <div className={cn("flex items-center gap-4 transition-opacity sm:block", !isLive && "opacity-50")}>
+                <p className={cn("shrink-0 text-5xl font-semibold tracking-tight sm:text-8xl", inTune ? "text-emerald-300" : "text-white")}>{noteName(reading.midi)}</p>
+                <div>
+                  <p className="leading-snug sm:mt-3 sm:text-lg">{verdict}</p>
+                  <p className="text-sm tabular-nums text-white/60 sm:mt-1">{reading.frequency.toFixed(1)} Hz</p>
+                </div>
               </div>
-            ) : <p className="max-w-sm text-lg leading-7 text-white/80">{hint}</p>}
+            ) : <p className="max-w-sm leading-6 sm:text-lg sm:leading-7 text-white/80">{hint}</p>}
           </div>
 
-          <div className="mt-4" aria-hidden="true">
-            <div className="relative h-10 rounded-xl bg-white/5">
+          <div className="mt-3 sm:mt-4" aria-hidden="true">
+            <div className="relative h-7 sm:h-10 rounded-xl bg-white/5">
               <div className="absolute inset-y-0 rounded-md bg-emerald-300/20" style={{ left: `${50 - IN_TUNE_CENTS}%`, width: `${IN_TUNE_CENTS * 2}%` }} />
               <div className="absolute inset-y-0 left-1/2 w-px bg-white/40" />
               {cents !== null && <div className={cn("absolute inset-y-1 w-1.5 -translate-x-1/2 rounded-full transition-[left] duration-75", inTune ? "bg-emerald-300" : "bg-amber-300", !isLive && "opacity-40")} style={{ left: `${Math.min(99, Math.max(1, 50 + cents))}%` }} />}
@@ -97,16 +112,15 @@ export default function TunerPage() {
             <div className="mt-1.5 flex justify-between text-xs text-white/60"><span>Baja</span><span>Afinada</span><span>Alta</span></div>
           </div>
 
-          <div className="mt-5"><PitchTrace trace={snapshot.trace} time={snapshot.time} centre={traceCentre.current} label={noteName} /></div>
           <p className="sr-only" aria-live="polite">{status === "listening" ? announcement : status === "idle" ? "" : hint}</p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3">
             {isOn
-              ? <button type="button" onClick={stop} className="rounded-2xl border border-white/20 px-5 py-3 text-sm font-medium hover:bg-white/10">Detener</button>
+              ? <button type="button" onClick={stop} className="rounded-2xl border border-white/20 px-4 py-3 sm:px-5 text-sm font-medium hover:bg-white/10">Detener</button>
               : <button type="button" onClick={() => void start()} disabled={status === "requesting"} className="rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-medium text-slate-950 disabled:opacity-60">Iniciar afinador</button>}
-            {isOn && <button type="button" onClick={measureNoise} disabled={status === "calibrating"} className="rounded-2xl px-3 py-3 text-sm text-white/75 hover:bg-white/10 disabled:opacity-50">Volver a medir el ruido</button>}
+            {isOn && <button type="button" onClick={measureNoise} disabled={status === "calibrating"} className="rounded-2xl px-1 py-3 text-sm text-white/75 sm:px-3 hover:bg-white/10 disabled:opacity-50">Volver a medir el ruido</button>}
             {isOn && (
-              <div className="flex items-center gap-2 text-xs text-white/60" aria-hidden="true">
+              <div className="hidden items-center gap-2 text-xs text-white/60 sm:flex" aria-hidden="true">
                 Micrófono
                 <span className="h-1.5 w-20 overflow-hidden rounded-full bg-white/10"><span className="block h-full bg-cyan-300" style={{ width: `${Math.min(100, Math.max(0, (20 * Math.log10(snapshot.rms + 1e-6) + 60) * 2))}%` }} /></span>
               </div>
@@ -115,17 +129,22 @@ export default function TunerPage() {
           {error && <p role="alert" className="mt-4 rounded-xl border border-rose-300/30 bg-rose-300/10 px-4 py-3 text-sm text-rose-100">{error}</p>}
           {heardNoteInSilence && isOn && <p role="status" className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">Escuché una nota mientras medía el silencio, así que no estoy filtrando el ruido. Pulsa «Volver a medir el ruido» sin cantar.</p>}
         </section>
+        <section aria-label="Trazo de la voz" className="order-last rounded-[24px] border border-white/10 bg-[#0a1424] p-4 sm:p-7">
+          <h2 className="mb-4 text-sm font-medium text-white/80">Tu voz en los últimos segundos</h2>
+          <PitchTrace trace={snapshot.trace} time={snapshot.time} centre={traceCentre.current} label={noteName} />
+        </section>
+        </div>
 
-        <section aria-labelledby="target-title" className="rounded-[24px] border border-white/10 bg-white/5 p-5">
-          <h2 id="target-title" className="text-lg font-medium">Practicar una nota</h2>
-          <p className="mt-1 text-sm leading-6 text-white/65">Elige una, escúchala y cántala dos segundos. Vale en la octava que te quede cómoda.</p>
-          <div className="mt-4 grid grid-cols-4 gap-2">
+        <section aria-label={targetMidi === null ? "Consejos" : "Práctica"} className="rounded-[24px] border border-white/10 bg-white/5 p-5">
+          {targetMidi !== null && <>
+            <h2 className="text-lg font-medium">Elige la nota</h2>
+            <p className="mt-1 text-sm leading-6 text-white/65">Escúchala y cántala dos segundos. Vale en la octava que te quede cómoda.</p>
+            <div className="mt-4 grid grid-cols-4 gap-2">
             {PITCH_CLASSES.map((pitchClass) => (
-              <button key={pitchClass} type="button" aria-pressed={targetClass === pitchClass} onClick={() => setTargetClass(targetClass === pitchClass ? null : pitchClass)} className={cn(choice, "min-h-11 px-1", targetClass === pitchClass ? chosen : unchosen)}>{className(60 + pitchClass)}</button>
+              <button key={pitchClass} type="button" aria-pressed={targetClass === pitchClass} onClick={() => practise(pitchClass)} className={cn(choice, "min-h-11 px-1", targetClass === pitchClass ? chosen : unchosen)}>{className(60 + pitchClass)}</button>
             ))}
-          </div>
+            </div>
 
-          {targetMidi !== null && (
             <div className="mt-5 space-y-4">
               <div role="group" aria-label="Altura de la nota de referencia" className="grid grid-cols-3 gap-2">
                 {REGISTERS.map((register) => <button key={register.octave} type="button" aria-pressed={octave === register.octave} onClick={() => setOctave(register.octave)} className={cn(choice, "min-h-11", octave === register.octave ? chosen : unchosen)}>{register.label}</button>)}
@@ -139,11 +158,10 @@ export default function TunerPage() {
                   <p role="status" className="mt-2 text-sm text-white/75">{achieved ? `Lograste sostener ${className(targetMidi)}. Prueba con otra nota.` : "Sostenla afinada hasta llenar la barra."}</p>
                 </div>
               ) : <p className="text-sm leading-6 text-white/65">Sin micrófono también puedes escuchar la nota e imitarla de oído.</p>}
-              <button type="button" onClick={() => setTargetClass(null)} className="text-sm text-white/70 underline underline-offset-4 hover:text-white">Volver al modo libre</button>
             </div>
-          )}
+          </>}
 
-          <h2 className="mt-6 text-sm font-medium">Para una lectura más limpia</h2>
+          <h2 className={cn("text-sm font-medium", targetMidi !== null && "mt-6")}>Para una lectura más limpia</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-white/65">
             <li>Canta a un palmo del micrófono.</li>
             <li>Un ventilador se filtra bien; la música u otra persona cantando cerca pueden confundirlo.</li>
