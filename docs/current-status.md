@@ -1,6 +1,6 @@
 # Estado actual y relevo de implementación
 
-Actualizado: 25 de diciembre de 2026 (UTC).
+Actualizado: 26 de diciembre de 2026 (UTC).
 
 ## Ruta de guitarra (piloto) — 25 de diciembre
 
@@ -8,7 +8,7 @@ Actualizado: 25 de diciembre de 2026 (UTC).
   en [`guitar-path.md`](guitar-path.md).
 - El menú agrupa Voz, Piano, Guitarra y Afinador en «Instrumentos»: por separado ya no
   cabían a 1024 px.
-- En la rama `claude/project-thread-qpbeqg`; falta permiso para publicar.
+- Publicada en `main` como ruta de prueba el 26 de diciembre, con permiso.
 - Validado con `npm run build`, `npm test` y Chromium: ratón, teclado, 390 px y
   micrófono simulado con cuerdas sintéticas. Nadie la ha oído todavía.
 - Pendiente: guitarra y teléfonos reales, y revisión de un docente. El usuario ya
