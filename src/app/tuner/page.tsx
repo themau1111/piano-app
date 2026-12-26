@@ -76,20 +76,24 @@ export default function TunerPage() {
       <h1 className="text-3xl font-semibold">Afinador de voz</h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">Canta y mira qué nota estás dando. El sonido se analiza en tu dispositivo: no se graba ni se envía.</p>
 
-      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
-        <section aria-label="Lectura" className="rounded-[24px] border border-white/10 bg-[#0a1424] p-5 sm:p-7">
-          <div className="flex min-h-[10.5rem] flex-col items-center justify-center text-center">
+      {/* On a phone the reading sticks to the top, so it stays visible while choosing and holding a note. */}
+      <div className="mt-5 flex flex-col gap-4 lg:mt-6 lg:grid lg:grid-cols-[1.5fr_1fr] lg:items-start lg:gap-5">
+        <div className="contents lg:block lg:space-y-5">
+        <section aria-label="Lectura" className={cn("z-20 rounded-[24px] border border-white/10 bg-[#0a1424] p-4 sm:p-7", isOn && "shadow-xl shadow-black/40 [@media(min-height:500px)]:sticky [@media(min-height:500px)]:top-16 lg:!static lg:shadow-none")}>
+          <div className="flex min-h-[4.5rem] flex-col justify-center sm:min-h-[10.5rem] sm:items-center sm:text-center">
             {reading ? (
-              <div className={cn("transition-opacity", !isLive && "opacity-50")}>
-                <p className={cn("text-7xl font-semibold tracking-tight sm:text-8xl", inTune ? "text-emerald-300" : "text-white")}>{noteName(reading.midi)}</p>
-                <p className="mt-3 text-lg">{verdict}</p>
-                <p className="mt-1 text-sm tabular-nums text-white/60">{reading.frequency.toFixed(1)} Hz</p>
+              <div className={cn("flex items-center gap-4 transition-opacity sm:block", !isLive && "opacity-50")}>
+                <p className={cn("shrink-0 text-5xl font-semibold tracking-tight sm:text-8xl", inTune ? "text-emerald-300" : "text-white")}>{noteName(reading.midi)}</p>
+                <div>
+                  <p className="leading-snug sm:mt-3 sm:text-lg">{verdict}</p>
+                  <p className="text-sm tabular-nums text-white/60 sm:mt-1">{reading.frequency.toFixed(1)} Hz</p>
+                </div>
               </div>
-            ) : <p className="max-w-sm text-lg leading-7 text-white/80">{hint}</p>}
+            ) : <p className="max-w-sm leading-6 sm:text-lg sm:leading-7 text-white/80">{hint}</p>}
           </div>
 
-          <div className="mt-4" aria-hidden="true">
-            <div className="relative h-10 rounded-xl bg-white/5">
+          <div className="mt-3 sm:mt-4" aria-hidden="true">
+            <div className="relative h-7 sm:h-10 rounded-xl bg-white/5">
               <div className="absolute inset-y-0 rounded-md bg-emerald-300/20" style={{ left: `${50 - IN_TUNE_CENTS}%`, width: `${IN_TUNE_CENTS * 2}%` }} />
               <div className="absolute inset-y-0 left-1/2 w-px bg-white/40" />
               {cents !== null && <div className={cn("absolute inset-y-1 w-1.5 -translate-x-1/2 rounded-full transition-[left] duration-75", inTune ? "bg-emerald-300" : "bg-amber-300", !isLive && "opacity-40")} style={{ left: `${Math.min(99, Math.max(1, 50 + cents))}%` }} />}
@@ -97,16 +101,15 @@ export default function TunerPage() {
             <div className="mt-1.5 flex justify-between text-xs text-white/60"><span>Baja</span><span>Afinada</span><span>Alta</span></div>
           </div>
 
-          <div className="mt-5"><PitchTrace trace={snapshot.trace} time={snapshot.time} centre={traceCentre.current} label={noteName} /></div>
           <p className="sr-only" aria-live="polite">{status === "listening" ? announcement : status === "idle" ? "" : hint}</p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3">
             {isOn
-              ? <button type="button" onClick={stop} className="rounded-2xl border border-white/20 px-5 py-3 text-sm font-medium hover:bg-white/10">Detener</button>
+              ? <button type="button" onClick={stop} className="rounded-2xl border border-white/20 px-4 py-3 sm:px-5 text-sm font-medium hover:bg-white/10">Detener</button>
               : <button type="button" onClick={() => void start()} disabled={status === "requesting"} className="rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-medium text-slate-950 disabled:opacity-60">Iniciar afinador</button>}
-            {isOn && <button type="button" onClick={measureNoise} disabled={status === "calibrating"} className="rounded-2xl px-3 py-3 text-sm text-white/75 hover:bg-white/10 disabled:opacity-50">Volver a medir el ruido</button>}
+            {isOn && <button type="button" onClick={measureNoise} disabled={status === "calibrating"} className="rounded-2xl px-1 py-3 text-sm text-white/75 sm:px-3 hover:bg-white/10 disabled:opacity-50">Volver a medir el ruido</button>}
             {isOn && (
-              <div className="flex items-center gap-2 text-xs text-white/60" aria-hidden="true">
+              <div className="hidden items-center gap-2 text-xs text-white/60 sm:flex" aria-hidden="true">
                 Micrófono
                 <span className="h-1.5 w-20 overflow-hidden rounded-full bg-white/10"><span className="block h-full bg-cyan-300" style={{ width: `${Math.min(100, Math.max(0, (20 * Math.log10(snapshot.rms + 1e-6) + 60) * 2))}%` }} /></span>
               </div>
@@ -115,6 +118,11 @@ export default function TunerPage() {
           {error && <p role="alert" className="mt-4 rounded-xl border border-rose-300/30 bg-rose-300/10 px-4 py-3 text-sm text-rose-100">{error}</p>}
           {heardNoteInSilence && isOn && <p role="status" className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">Escuché una nota mientras medía el silencio, así que no estoy filtrando el ruido. Pulsa «Volver a medir el ruido» sin cantar.</p>}
         </section>
+        <section aria-label="Trazo de la voz" className="order-last rounded-[24px] border border-white/10 bg-[#0a1424] p-4 sm:p-7">
+          <h2 className="mb-4 text-sm font-medium text-white/80">Tu voz en los últimos segundos</h2>
+          <PitchTrace trace={snapshot.trace} time={snapshot.time} centre={traceCentre.current} label={noteName} />
+        </section>
+        </div>
 
         <section aria-labelledby="target-title" className="rounded-[24px] border border-white/10 bg-white/5 p-5">
           <h2 id="target-title" className="text-lg font-medium">Practicar una nota</h2>
@@ -139,7 +147,7 @@ export default function TunerPage() {
                   <p role="status" className="mt-2 text-sm text-white/75">{achieved ? `Lograste sostener ${className(targetMidi)}. Prueba con otra nota.` : "Sostenla afinada hasta llenar la barra."}</p>
                 </div>
               ) : <p className="text-sm leading-6 text-white/65">Sin micrófono también puedes escuchar la nota e imitarla de oído.</p>}
-              <button type="button" onClick={() => setTargetClass(null)} className="text-sm text-white/70 underline underline-offset-4 hover:text-white">Volver al modo libre</button>
+              <button type="button" onClick={() => setTargetClass(null)} className="min-h-11 text-sm text-white/70 underline underline-offset-4 hover:text-white">Volver al modo libre</button>
             </div>
           )}
 
