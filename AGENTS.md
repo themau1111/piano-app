@@ -161,8 +161,8 @@ react-piano y Tonal. Se usa una fuente Bravura local para música.
   probar con un instrumento real, y sólo `/rhythm` y las dos últimas lecciones de `/guitar` evalúan
   el tiempo de los toques. Sólo las rutas de voz y guitarra evalúan por micrófono; ni ellas ni el
   afinador se han probado con voces o guitarras reales.
-- El chat usa Gemini mediante `/api/chat/stream` (modelo por defecto en ese archivo,
-  `GEMINI_MODEL` lo cambia). Sólo recibe la conversación, nunca perfil ni avance; no
+- El chat usa Gemini mediante `/api/chat/stream` (modelos en ese archivo, por
+  orden de intento; `GEMINI_MODEL` añade uno al frente). Sólo recibe la conversación, nunca perfil ni avance; no
   es un tutor conectado al progreso ni una fuente curricular.
 - Lecciones, bloques y progreso de lección ya tienen persistencia, contrato
   HTTP, experiencia de estudiante y autoría administrativa. No presentar el

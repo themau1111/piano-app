@@ -1,7 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const runtime = "nodejs";
 
-const DEFAULT_MODEL = "gemini-3.8-flash";
+// Tried in order: Google retires models and overloads the newest ones.
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const ATTEMPT_MS = 15_000;
+
+export const maxDuration = 60;
 
 type RawMsg = { role: "system" | "user" | "assistant"; content: string };
 type GeminiMsg = { role: "user" | "model"; parts: Array<{ text: string }> };
@@ -84,17 +88,28 @@ export async function POST(req: Request) {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
         body: JSON.stringify({ contents, systemInstruction, generationConfig }),
+        signal: AbortSignal.timeout(ATTEMPT_MS),
       });
 
-    const model = process.env.GEMINI_MODEL ?? DEFAULT_MODEL;
-    let upstream = await ask(model);
-    // Google retires models: a configured one that is gone must not leave the chat mute.
-    if (upstream.status === 404 && model !== DEFAULT_MODEL) upstream = await ask(DEFAULT_MODEL);
-
-    if (!upstream.ok) {
-      console.error("[/api/chat/stream] Gemini", upstream.status, await upstream.text());
-      return new Response("El asistente no está disponible", { status: 502 });
+    const models = [...new Set([process.env.GEMINI_MODEL, ...MODELS].filter((model): model is string => Boolean(model)))];
+    const failures: string[] = [];
+    let upstream: Response | null = null;
+    for (const model of models) {
+      try {
+        const response = await ask(model);
+        if (response.ok) {
+          upstream = response;
+          break;
+        }
+        failures.push(String(response.status));
+        console.error("[/api/chat/stream] Gemini", model, response.status, await response.text());
+      } catch (error) {
+        failures.push("sin respuesta");
+        console.error("[/api/chat/stream] Gemini", model, error);
+      }
     }
+    // Only the status codes leave the server; the details stay in its log.
+    if (!upstream) return new Response(`El asistente no está disponible (${failures.join(", ")})`, { status: 502 });
 
     const j = await upstream.json();
     const parts = j?.candidates?.[0]?.content?.parts ?? [];

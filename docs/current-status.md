@@ -9,8 +9,8 @@ Actualizado: 26 de diciembre de 2026 (UTC).
 - `rhythm_pulse` vuelve a dibujar los cuatro pulsos: se había quitado en `16baa85` y
   el ejercicio sólo se podía adivinar.
 - El chat no contestaba: Google retiró `gemini-2.0-flash` y, además, la dirección era
-  relativa y fallaba fuera de la portada. Ahora usa `gemini-3.8-flash`, también si
-  `GEMINI_MODEL` apunta a un modelo retirado. La API conserva el valor viejo en
+  relativa y fallaba fuera de la portada. Ahora prueba `GEMINI_MODEL`,
+  `gemini-3.5-flash-lite` y `gemini-3.8-flash`, en ese orden y con 15 s por intento. La API conserva el valor viejo en
   `src/chat/chat.service.ts`; el sitio no usa esa ruta.
 - Un ejercicio guardado que ya no existe se reemplaza por uno nuevo en vez de dejar la
   pantalla en error. Hay avisos al fallar el envío, 404 y error en español, y título
