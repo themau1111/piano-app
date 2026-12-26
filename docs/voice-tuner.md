@@ -24,6 +24,8 @@ contrario esa nota quedaría aprendida como ruido.
 - La nota objetivo vale en cualquier octava.
 - El micrófono se apaga al detener, salir u ocultar la página. El audio no se
   guarda ni se envía.
+- Abre en modo **Libre**, que muestra la nota más cercana a lo que se canta;
+  **Practicar una nota** añade el objetivo.
 - En el teléfono, la lectura y sus botones quedan fijos arriba mientras se
   escucha, para verlos al elegir y sostener una nota. El trazo va al final.
 
