@@ -27,7 +27,7 @@ npx tsc --noEmit
 
 ## Redirecciones de autenticación
 
-Define `NEXT_PUBLIC_APP_URL` por entorno. En producción debe ser la URL pública exacta, por ejemplo `https://musicaula.example.com`; para desarrollo local, `http://localhost:3000`. El frontend usa esa URL para los callbacks de Google y enlaces de correo.
+Define `NEXT_PUBLIC_APP_URL` por entorno. En producción debe ser la URL pública exacta, hoy `https://musicaula.vercel.app`; para desarrollo local, `http://localhost:3000`. El frontend usa esa URL para los callbacks de Google y enlaces de correo; si falta, usa la dirección desde la que se abrió el sitio.
 
 En Supabase, en **Authentication → URL Configuration**, configura la misma URL pública como **Site URL** y agrega `${NEXT_PUBLIC_APP_URL}/login` a **Redirect URLs**. Puedes conservar `http://localhost:3000/login` como URL adicional para desarrollo local.
 

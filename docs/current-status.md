@@ -1,6 +1,19 @@
 # Estado actual y relevo de implementación
 
-Actualizado: 26 de diciembre de 2026 (UTC).
+Actualizado: 31 de diciembre de 2026 (UTC).
+
+## Dirección musicaula.vercel.app — 31 de diciembre
+
+- El proyecto de Vercel `piano-app` responde en `musicaula.vercel.app` y en la dirección
+  anterior, `piano-app-seven.vercel.app`. La anterior no redirige a propósito: el avance
+  sin cuenta y el de las rutas piloto viven en `localStorage`, que es propio de cada
+  dirección, y redirigir lo dejaría inaccesible.
+- Pendiente de publicar: el origen nuevo en CORS de la API (`src/main.ts`). Hasta entonces
+  la dirección nueva abre, pero no carga el catálogo. Si Render define `CORS_ORIGINS`,
+  hay que añadirlo también ahí.
+- Pendiente en Supabase Auth: `https://musicaula.vercel.app` como Site URL y su `/login`
+  en Redirect URLs, conservando la anterior.
+- Pendiente de publicar: el enlace y la CSP del portafolio (`themau1111/my-portfolio`).
 
 ## Pulido antes de la revisión docente — 26 de diciembre
 
