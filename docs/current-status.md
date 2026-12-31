@@ -8,12 +8,12 @@ Actualizado: 31 de diciembre de 2026 (UTC).
   anterior, `piano-app-seven.vercel.app`. La anterior no redirige a propósito: el avance
   sin cuenta y el de las rutas piloto viven en `localStorage`, que es propio de cada
   dirección, y redirigir lo dejaría inaccesible.
-- Pendiente de publicar: el origen nuevo en CORS de la API (`src/main.ts`). Hasta entonces
-  la dirección nueva abre, pero no carga el catálogo. Si Render define `CORS_ORIGINS`,
-  hay que añadirlo también ahí.
-- Pendiente en Supabase Auth: `https://musicaula.vercel.app` como Site URL y su `/login`
-  en Redirect URLs, conservando la anterior.
-- Pendiente de publicar: el enlace y la CSP del portafolio (`themau1111/my-portfolio`).
+- Publicado con permiso: el origen nuevo en CORS de la API (`src/main.ts`) y el enlace y
+  la CSP del portafolio (`themau1111/my-portfolio`).
+- Supabase Auth: Site URL en `https://musicaula.vercel.app/` y su `/login` en Redirect
+  URLs; se conservan la dirección anterior y las locales.
+- Comprobado en Chrome: la dirección nueva carga el catálogo. Pendiente: iniciar sesión
+  con una cuenta real desde ella.
 
 ## Pulido antes de la revisión docente — 26 de diciembre
 
