@@ -12,8 +12,8 @@ Actualizado: 31 de diciembre de 2026 (UTC).
   la CSP del portafolio (`themau1111/my-portfolio`).
 - Supabase Auth: Site URL en `https://musicaula.vercel.app/` y su `/login` en Redirect
   URLs; se conservan la dirección anterior y las locales.
-- Comprobado en Chrome: la dirección nueva carga el catálogo. Pendiente: iniciar sesión
-  con una cuenta real desde ella.
+- Comprobado en Chrome: la dirección nueva carga el catálogo. El inicio de sesión con
+  Google desde ella funcionó con una cuenta real (registros de Supabase Auth).
 
 ## Pulido antes de la revisión docente — 26 de diciembre
 
